@@ -82,7 +82,7 @@ dialog::backdrop{background:#2a1b5280;backdrop-filter:blur(6px)}
 </main>
 <dialog id="levels"><h2>Pilih level</h2><div id="grid"></div><button id="lx">Tutup</button></dialog>
 <div id="combo"></div>
-<dialog id="shop"><h2>Belanja</h2><b id="have"></b><div id="items"></div><div id="buy" hidden><div class="step"><button id="less" aria-label="Kurangi">−</button><input id="qty" type="number" inputmode="numeric" min="1" max="99" aria-label="Jumlah"><button id="more" aria-label="Tambah">+</button></div><p id="sum" role="status"></p><button id="ok" class="main">Beli</button></div><p class="sec">Beli koin</p><div id="cpk"></div><div id="cpay" hidden><p id="paytxt"></p><img id="qris" alt="QRIS" hidden><button id="waBtn">Beli voucher lewat WA</button></div><div class="vrow"><input id="vin" placeholder="Kode voucher" autocomplete="off"><button id="vgo">Tukar</button></div><p id="vmsg" role="status"></p><label class="cam">Scan QR voucher (galeri/kamera)<input id="qrscan" type="file" accept="image/*" hidden></label><div id="admin" hidden><p class="sec">Mode admin</p><input id="admsec" type="password" placeholder="Kata sandi admin" autocomplete="off"><div class="arow"><input id="admc" type="number" placeholder="Jumlah koin"><input id="admp" type="number" placeholder="Harga (Rp)"><button id="admgo">Buat voucher</button></div><p id="admout" role="status"></p><p class="sec">Voucher gambar (QR + kode)</p><div class="vcol"><input id="vnote" value="Vera Match" placeholder="Keterangan game"><label class="cam">Pilih gambar dasar (galeri/kamera)<input id="vbase" type="file" accept="image/*" hidden></label><button id="vmake">Buat voucher gambar</button></div><img id="vimg" alt="Voucher" hidden><div id="vact" class="vcol" hidden><button id="bdl">Unduh voucher</button><button id="bqr">Unduh QR</button><button id="bcp">Copy kode</button></div><button id="admreset">Reset data pemain</button><button id="admoff">Tutup mode admin</button><label class="cam"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v12H4zM12 10a4 4 0 100 8 4 4 0 000-8z"/></svg>Pilih QRIS (galeri/kamera)<input id="qrisf" type="file" accept="image/*" hidden></label></div><button id="sx">Tutup</button></dialog>
+<dialog id="shop"><h2>Belanja</h2><b id="have"></b><div id="items"></div><div id="buy" hidden><div class="step"><button id="less" aria-label="Kurangi">−</button><input id="qty" type="number" inputmode="numeric" min="1" max="99" aria-label="Jumlah"><button id="more" aria-label="Tambah">+</button></div><p id="sum" role="status"></p><button id="ok" class="main">Beli</button></div><p class="sec">Beli koin</p><div id="cpk"></div><div id="cpay" hidden><p id="paytxt"></p><img id="qris" alt="QRIS" hidden><button id="waBtn">Beli voucher lewat WA</button></div><div class="vrow"><input id="vin" placeholder="Kode voucher" autocomplete="off"><button id="vgo">Tukar</button></div><p id="vmsg" role="status"></p><label class="cam">Scan QR voucher (galeri/kamera)<input id="qrscan" type="file" accept="image/*" hidden></label><div id="admin" hidden><p class="sec">Mode admin</p><input id="admsec" type="password" placeholder="Kata sandi admin" autocomplete="off"><div class="arow"><input id="admn" placeholder="Nama pembeli" maxlength="30"><input id="admc" type="number" placeholder="Jumlah koin"><input id="admp" type="number" placeholder="Harga (Rp)"><button id="admgo">Buat voucher</button></div><p id="admout" role="status"></p><p class="sec">Voucher gambar (QR + kode)</p><div class="vcol"><input id="vnote" value="Vera Match" placeholder="Keterangan game"><label class="cam">Pilih gambar dasar (galeri/kamera)<input id="vbase" type="file" accept="image/*" hidden></label><button id="vmake">Buat voucher gambar</button></div><img id="vimg" alt="Voucher" hidden><div id="vact" class="vcol" hidden><button id="bdl">Unduh voucher</button><button id="bqr">Unduh QR</button><button id="bcp">Salin pesan pembeli</button></div><button id="admreset">Reset data pemain</button><button id="admoff">Tutup mode admin</button><label class="cam"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v12H4zM12 10a4 4 0 100 8 4 4 0 000-8z"/></svg>Pilih QRIS (galeri/kamera)<input id="qrisf" type="file" accept="image/*" hidden></label></div><button id="sx">Tutup</button></dialog>
 <dialog id="end"><b id="total"></b><h2 id="et"></h2><p id="nl"></p><p id="ep"></p><div class="endrow"><button class="main" id="claim">Claim</button><button id="next">Lanjut</button></div></dialog>
 <dialog id="wheeldlg"><h2>Roda Keberuntungan</h2><div id="wheelbox"><div id="ptr"></div><svg id="wheel" viewBox="0 0 100 100"></svg></div><p id="sres" role="status"></p><button class="main" id="dospin" style="width:100%">Putar (20 koin)</button><button id="wx" style="width:100%;margin-top:8px">Tutup</button></dialog>
 <dialog id="prof"><h2>Nama Kamu</h2><div class="fld"><span>Nama</span><input id="pname" maxlength="20" placeholder="Contoh: Amel"></div><div class="fld"><span>Negara</span><select id="pcountry"></select></div><button class="main" id="psave" style="width:100%">Mulai main</button><p id="pmsg" role="status"></p></dialog>
@@ -292,7 +292,7 @@ y+=50;g.font='400 24px sans-serif';g.fillStyle='#666666';g.fillText('Sekali paka
 lastCv=cv;lastCode=code;lastQr=qrCanvas(url,1000);
 $('#vimg').src=cv.toDataURL('image/png');$('#vimg').hidden=false;$('#vact').hidden=false;out('Voucher dibuat: '+code)}
 async function saveFile(name,canvas){const out=t=>$('#admout').textContent=t;try{const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));const dl=window.claude?await claude.use('downloads'):null;if(dl){await dl.save({filename:name,data:await blob.arrayBuffer()})}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}out('Unduhan: '+name)}catch(e){out(e&&e.code==='declined'?'Unduhan dibatalkan.':'Gagal mengunduh.')}}
-async function copyCode(){try{await navigator.clipboard.writeText(lastCode);$('#admout').textContent='Kode disalin: '+lastCode}catch(e){const t=document.createElement('textarea');t.value=lastCode;document.body.append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(err){}t.remove();$('#admout').textContent=ok?'Kode disalin: '+lastCode:'Gagal menyalin, salin manual: '+lastCode}}
+async function copyCode(){try{await navigator.clipboard.writeText(lastMsg);$('#admout').textContent='Pesan disalin.'}catch(e){const t=document.createElement('textarea');t.value=lastMsg;document.body.append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(err){}t.remove();$('#admout').textContent=ok?'Pesan disalin.':'Gagal menyalin, salin manual: '+lastMsg}}
 $('#bdl').onclick=()=>lastCv&&saveFile('voucher-'+lastCode+'.png',lastCv);
 $('#bqr').onclick=()=>lastQr&&saveFile('qr-'+lastCode+'.png',lastQr);
 $('#bcp').onclick=copyCode;
@@ -347,25 +347,38 @@ if(!/^\d{12}$/.test(code)){msg('Kode voucher harus 12 angka.');return}
 try{const n=await sb('/rest/v1/rpc/redeem_voucher',{method:'POST',body:JSON.stringify({p_code:code})});coins+=+n||0;keepPurse();$('#info').innerHTML=pic('coin',26)+' '+coins;$('#have').innerHTML=pic('coin',28)+' '+coins;$('#vin').value='';msg(`+${n} koin berhasil ditukar.`);beep(880,.15)}
 catch(e){const x=String(e.message||'');msg(x.includes('already_used')?'Kode ini sudah dipakai.':x.includes('not_found')?'Kode tidak valid.':x.includes('invalid_code')?'Kode voucher harus 12 angka.':'Gagal menukar, coba lagi.')}}
 $('#vgo').onclick=redeem;
-async function makeVoucherImage(){const n=Math.floor(+$('#admc').value),out=t=>$('#admout').textContent=t;
+let lastMsg='';
+async function makeVoucherImage(){const out=t=>$('#admout').textContent=t;
+const n=Math.floor(+$('#admc').value),nama=$('#admn').value.trim(),pk=COINPK.find(x=>x[0]===n),harga=Math.floor(+$('#admp').value)||(pk?dp(pk[1]):0),sec=$('#admsec').value;
 if(!(n>0)){out('Isi jumlah koin dulu.');return}
-const sec=$('#admsec').value;if(!sec){out('Isi kata sandi admin dulu.');return}
-let code;try{code=await sb('/rest/v1/rpc/create_voucher',{method:'POST',body:JSON.stringify({p_secret:sec,p_coins:n})})}catch(e){out(String(e.message).includes('unauthorized')?'Kata sandi admin salah.':'Gagal membuat voucher: '+e.message);return}
-const W=800,H=1200,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
-const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#7c5cf0');gr.addColorStop(1,'#4f6fe8');g.fillStyle=gr;g.fillRect(0,0,W,H);
-g.fillStyle='rgba(255,255,255,0.14)';g.beginPath();g.arc(110,150,170,0,Math.PI*2);g.fill();g.beginPath();g.arc(720,1080,230,0,Math.PI*2);g.fill();
-g.fillStyle='#ffffff';g.beginPath();if(g.roundRect)g.roundRect(60,60,680,1080,40);else g.rect(60,60,680,1080);g.fill();
-let top=120;
-if(vbaseImg){const k=Math.max(680/vbaseImg.width,260/vbaseImg.height),dw=vbaseImg.width*k,dh=vbaseImg.height*k;g.save();g.beginPath();g.rect(60,60,680,260);g.clip();g.drawImage(vbaseImg,60+(680-dw)/2,60+(260-dh)/2,dw,dh);g.restore();top=340}
-const qrBox=520,qrX=(W-qrBox)/2,qc=qrCanvas(qrUrl(code),460);
-g.fillStyle='#ffffff';g.fillRect(qrX,top,qrBox,qrBox);
-g.drawImage(qc,qrX+(qrBox-qc.width)/2,top+(qrBox-qc.height)/2);
-g.textAlign='center';g.fillStyle='#111111';
-let y=top+qrBox+80;g.font='700 60px monospace';g.fillText(code.replace(/(\d{4})(?=\d)/g,'$1 ').trim(),W/2,y);
-y+=70;g.font='600 40px sans-serif';g.fillText(n+' koin',W/2,y);
-y+=60;g.font='400 30px sans-serif';g.fillStyle='#333333';g.fillText(new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),W/2,y);
-y+=50;g.fillText($('#vnote').value.trim()||'Vera Match',W/2,y);
-y+=50;g.font='400 24px sans-serif';g.fillStyle='#666666';g.fillText('Sekali pakai. Scan QR atau masukkan kode.',W/2,y);
+if(!nama){out('Isi nama pembeli dulu.');return}
+if(!harga){out('Isi harga dulu.');return}
+if(!sec){out('Isi kata sandi admin dulu.');return}
+let code;try{code=String(await sb('/rest/v1/rpc/create_voucher',{method:'POST',body:JSON.stringify({p_secret:sec,p_coins:n})}))}catch(e){out(String(e.message).includes('unauthorized')?'Kata sandi admin salah.':'Gagal membuat voucher: '+e.message);return}
+const W=1152,H=864,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+const box=(x,y,w,h,r,a)=>{rr(x,y,w,h,r);g.fillStyle='rgba(255,255,255,'+a+')';g.fill();g.strokeStyle='rgba(255,255,255,.32)';g.lineWidth=3;g.stroke()};
+const tx=(t,x,y,f,c,al)=>{g.font=f+" 'Plus Jakarta Sans',system-ui,sans-serif";g.fillStyle=c||'#fff';g.textAlign=al||'center';g.fillText(t,x,y)};
+const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#74279f');gr.addColorStop(.55,'#4c2f94');gr.addColorStop(1,'#272a7c');g.fillStyle=gr;g.fillRect(0,0,W,H);
+if(vbaseImg){const k=Math.max(W/vbaseImg.width,H/vbaseImg.height),dw=vbaseImg.width*k,dh=vbaseImg.height*k;g.globalAlpha=.3;g.drawImage(vbaseImg,(W-dw)/2,(H-dh)/2,dw,dh);g.globalAlpha=1}
+[[1080,30,230],[1190,230,140],[0,760,180],[120,880,200],[1150,690,150]].forEach(([x,y,r])=>{g.fillStyle='rgba(190,150,255,.13)';g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()});
+box(50,50,1052,764,36,.1);
+box(390,109,372,60,16,.14);
+g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.arc(425,139,12,0,Math.PI*2);g.moveTo(413,139);g.lineTo(437,139);g.stroke();g.beginPath();g.ellipse(425,139,5,12,0,0,Math.PI*2);g.stroke();
+tx('myplaytilesid.vercel.app',595,148,'700 25px');
+box(106,224,438,438,34,.16);rr(124,242,403,403,24);g.fillStyle='#fff';g.fill();
+const qc=qrCanvas(qrUrl(code),460);g.imageSmoothingEnabled=false;g.drawImage(qc,148,266,355,355);g.imageSmoothingEnabled=true;
+tx('Sekali pakai. Scan QR atau masukkan kode.',325,710,'500 20px','#dcd2f5');tx('https://myplaytilesid.vercel.app',325,742,'500 20px','#dcd2f5');
+tx(code.replace(/(\d{4})(?=\d)/g,'$1  '),828,333,'800 46px');tx(n+' koin',828,398,'700 31px');tx($('#vnote').value.trim()||'Vera Match',828,445,'500 26px','#d9ccf5');
+const ln=g.createLinearGradient(620,0,1035,0);ln.addColorStop(0,'rgba(255,255,255,0)');ln.addColorStop(.5,'rgba(255,255,255,.55)');ln.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=ln;g.fillRect(620,505,415,3);
+const now=new Date(),exp=new Date(now);exp.setFullYear(exp.getFullYear()+1);
+const tgl=(d,m)=>d.toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:m,year:'numeric'});
+g.strokeStyle='#d9ccf5';g.lineWidth=2.5;g.strokeRect(622,567,22,22);g.beginPath();g.moveTo(622,574);g.lineTo(644,574);g.moveTo(628,562);g.lineTo(628,569);g.moveTo(638,562);g.lineTo(638,569);g.stroke();
+g.beginPath();g.arc(633,657,12,0,Math.PI*2);g.moveTo(633,650);g.lineTo(633,657);g.lineTo(639,660);g.stroke();
+tx('Tanggal Dibuat:',662,580,'500 20px','#d9ccf5','left');tx(tgl(now,'long'),662,612,'700 23px','#fff','left');
+tx('Berlaku hingga / Expired:',662,661,'500 20px','#d9ccf5','left');tx(tgl(exp,'short')+' • 23:59 WIB',662,693,'700 23px','#fff','left');
+const no=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x%10).join('');
+lastMsg=`SELAMAT, PEMBAYARAN KAMU BERHASIL\nNAMA : ${nama}\nJUMLAH : ${n} koin\nHARGA : Rp ${harga.toLocaleString('id-ID')}\nKODE KAMU ADALAH : ${code}\nNomor pesanan : #${no}`;
 lastCv=cv;lastCode=code;lastQr=qrCanvas(qrUrl(code),1000);
 $('#vimg').src=cv.toDataURL('image/png');$('#vimg').hidden=false;$('#vact').hidden=false;out('Voucher dibuat: '+code)}
 $('#vmake').onclick=makeVoucherImage;$('#admgo').onclick=makeVoucherImage;
@@ -476,4 +489,5 @@ dialog{background:linear-gradient(145deg,#fff,#ece4ff)!important}
 .t{transition:transform .1s;box-shadow:inset 0 -4px 0 #b9a5ee,0 3px 0 #a890e6}
 #rank img{animation:none;filter:none}
 </style>
+<style>.arow #admn{grid-column:1/-1;flex-basis:100%}.arow{flex-wrap:wrap}</style>
 </body></html>
