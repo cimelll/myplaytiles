@@ -261,7 +261,7 @@ async function makeVoucher(){const n=Math.floor(+$('#admc').value),pr=Math.floor
 if(!(n>0)){out('Isi jumlah koin dulu.');return}const db=await getDb();if(!db){out('Perlu login ke Claude.');return}
 try{let code,tries=0;do{const b=new Uint32Array(2);crypto.getRandomValues(b);code=String(b[0]%1000000).padStart(6,'0')+String(b[1]%1000000).padStart(6,'0');tries++}while((await db.doc('vouchers/'+code).get()).exists&&tries<5);
 await db.doc('vouchers/'+code).set({coins:n,price:pr,used:false,createdAt:Date.now()});out('Kode: '+code+' ('+n+' koin)')}catch(e){out('Gagal membuat voucher (cek izin).')}}
-$('#qrisf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=async()=>{const k=Math.min(1,360/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const img=c.toDataURL('image/jpeg',.8);const db=await getDb();if(!db){$('#admout').textContent='Perlu login ke Claude.';return}try{await db.doc('settings/qris').set({img});$('#admout').textContent='QRIS tersimpan.'}catch(err){$('#admout').textContent='Gagal simpan QRIS (cek izin).'}};im.src=r.result};r.readAsDataURL(f)};
+$('#qrisf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=async()=>{const k=Math.min(1,360/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const img=c.toDataURL('image/jpeg',.8);const sec=$('#admsec').value;if(!sec){$('#admout').textContent='Isi kata sandi admin dulu, lalu pilih QRIS lagi.';return}try{await sb('/rest/v1/rpc/set_qris',{method:'POST',body:JSON.stringify({p_secret:sec,p_value:img})});$('#admout').textContent='QRIS tersimpan.'}catch(err){$('#admout').textContent=String(err.message).includes('unauthorized')?'Kata sandi admin salah.':'Gagal simpan QRIS: '+err.message}};im.src=r.result};r.readAsDataURL(f);e.target.value=''};
 let vbaseImg=null;
 $('#vbase').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{vbaseImg=im;$('#admout').textContent='Gambar dasar dipilih.'};im.src=r.result};r.readAsDataURL(f);e.target.value=''};
 async function newVoucherCode(db,n){let code,tries=0;do{const b=new Uint32Array(2);crypto.getRandomValues(b);code=String(b[0]%1000000).padStart(6,'0')+String(b[1]%1000000).padStart(6,'0');tries++}while((await db.doc('vouchers/'+code).get()).exists&&tries<5);await db.doc('vouchers/'+code).set({coins:n,used:false,createdAt:Date.now()});return code}
@@ -288,7 +288,7 @@ y+=50;g.fillText($('#vnote').value.trim()||'Vera Match',W/2,y);
 y+=50;g.font='400 24px sans-serif';g.fillStyle='#666666';g.fillText('Sekali pakai. Scan QR atau masukkan kode.',W/2,y);
 lastCv=cv;lastCode=code;lastQr=qrCanvas(url,1000);
 $('#vimg').src=cv.toDataURL('image/png');$('#vimg').hidden=false;$('#vact').hidden=false;out('Voucher dibuat: '+code)}
-async function saveFile(name,canvas){try{const dl=window.claude?await claude.use('downloads'):null;if(!dl){$('#admout').textContent='Unduh tidak tersedia di tampilan ini.';return}const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));const data=await blob.arrayBuffer();await dl.save({filename:name,data});$('#admout').textContent='Tersimpan: '+name}catch(e){$('#admout').textContent=e&&e.code==='declined'?'Unduhan dibatalkan.':'Gagal mengunduh'+(e&&e.code?' ('+e.code+')':'')+'.'}}
+async function saveFile(name,canvas){const out=t=>$('#admout').textContent=t;try{const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));const dl=window.claude?await claude.use('downloads'):null;if(dl){await dl.save({filename:name,data:await blob.arrayBuffer()})}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}out('Unduhan: '+name)}catch(e){out(e&&e.code==='declined'?'Unduhan dibatalkan.':'Gagal mengunduh.')}}
 async function copyCode(){try{await navigator.clipboard.writeText(lastCode);$('#admout').textContent='Kode disalin: '+lastCode}catch(e){const t=document.createElement('textarea');t.value=lastCode;document.body.append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(err){}t.remove();$('#admout').textContent=ok?'Kode disalin: '+lastCode:'Gagal menyalin, salin manual: '+lastCode}}
 $('#bdl').onclick=()=>lastCv&&saveFile('voucher-'+lastCode+'.png',lastCv);
 $('#bqr').onclick=()=>lastQr&&saveFile('qr-'+lastCode+'.png',lastQr);
@@ -330,9 +330,10 @@ async function upsertPlayer(){await sb('/rest/v1/players',{method:'POST',headers
 async function loadProfile(){uid=playerId();try{const rows=await sb('/rest/v1/players?id=eq.'+encodeURIComponent(uid)+'&select=name');if(rows&&rows[0]&&rows[0].name){profile={name:rows[0].name,country:rows[0].country||'id'};try{localStorage.setItem('vm-name',profile.name)}catch(e){}return true}}catch(e){}try{const n=localStorage.getItem('vm-name');if(n){profile={name:n,country:'id'};return true}}catch(e){}return false}
 $('#psave').onclick=async()=>{const name=$('#pname').value.trim(),m=t=>$('#pmsg').textContent=t;if(!name){m('Isi nama dulu.');return}
 uid=playerId();profile={name:name.slice(0,20),country:$('#pcountry').value||'id'};try{localStorage.setItem('vm-name',profile.name)}catch(e){}
-try{await upsertPlayer();dirty=false}catch(e){dirty=true}
+try{await upsertPlayer();dirty=false}catch(e){if(nameTaken(e)){profile=null;try{localStorage.removeItem('vm-name')}catch(x){}m('Nama sudah dipakai, pilih nama lain.');return}dirty=true}
 $('#prof').close();applyName();showLoad(1500)};
-async function syncPlayer(){if(!profile||!uid||!dirty)return;dirty=false;try{await upsertPlayer()}catch(e){dirty=true}}
+async function syncPlayer(){if(!profile||!uid||!dirty)return;dirty=false;try{await upsertPlayer()}catch(e){dirty=true;if(nameTaken(e)){profile=null;try{localStorage.removeItem('vm-name')}catch(x){}$('#pmsg').textContent='Nama sudah dipakai, pilih nama lain.';$('#prof').showModal()}}}
+const nameTaken=e=>String(e.message).includes('players_name_unik');
 setInterval(syncPlayer,10000);
 async function showPay(){const [c,p]=COINPK.find(x=>x[0]===pkgSel);$('#cpay').hidden=false;$('#paytxt').textContent=`${c} koin, ${rp(dp(p))}. Bayar lewat QRIS atau WA, lalu masukkan kode voucher yang kamu terima.`;
 $('#waBtn').onclick=()=>window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(`Halo, saya mau beli ${c} koin Vera Match (${rp(dp(p))}).`)}`,'_blank');
@@ -378,7 +379,8 @@ $('#prof').showModal();out('Data direset. Masukkan nama lagi.')};
 async function showRank(mode){$('#rl').className=mode==='level'?'main':'';$('#rc').className=mode==='coins'?'main':'';const list=$('#rlist');list.replaceChildren();
 try{const rows=await sb('/rest/v1/players?select=name,level,coins,country&order='+(mode==='level'?'level':'coins')+'.desc&limit=50');
 if(!rows||!rows.length){list.textContent='Belum ada pemain.';return}
-rows.forEach(v=>{const li=document.createElement('li'),c=String(v.country||'id').toLowerCase();
+rows.forEach((v,i)=>{const li=document.createElement('li'),c=String(v.country||'id').toLowerCase();
+const no=document.createElement('span');no.textContent=(i+1)+'.';no.style.minWidth='28px';li.append(no);
 if(/^[a-z]{2}$/.test(c)){const im=new Image();im.width=24;im.height=16;im.alt=c.toUpperCase();im.src='https://flagcdn.com/w40/'+c+'.png';li.append(im)}
 const nm=document.createElement('span');nm.textContent=String(v.name||'');nm.style.flex='1';li.append(nm);const val=document.createElement('b');if(mode==='level'){val.textContent='Lv '+(+v.level||0)}else{val.innerHTML=pic('coin',16)+' '+(+v.coins||0)}li.append(val);list.append(li)})}catch(e){list.textContent='Gagal memuat ranking.'}}
 const CTRY=[['id','Indonesia'],['my','Malaysia'],['sg','Singapura'],['ph','Filipina'],['th','Thailand'],['vn','Vietnam'],['jp','Jepang'],['kr','Korea Selatan'],['cn','Tiongkok'],['in','India'],['au','Australia'],['us','Amerika Serikat'],['gb','Inggris'],['de','Jerman'],['fr','Prancis'],['nl','Belanda'],['es','Spanyol'],['it','Italia'],['br','Brasil'],['mx','Meksiko'],['ca','Kanada'],['sa','Arab Saudi'],['tr','Turki'],['ru','Rusia']];
@@ -446,4 +448,21 @@ const HERO_SVG=`<svg viewBox="0 0 200 120" preserveAspectRatio="none"><defs>
 Promise.all(FRUIT.map(raster)).then(a=>{FRUIT=a;sndUI();bgmUI();start();ensureProfile()});
 </script>
 
+<style>
+html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none}
+body{min-height:0}
+main{transform-origin:top center}
+dialog{max-height:90vh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+#grid{touch-action:pan-y;overscroll-behavior:contain}
+img{-webkit-user-drag:none}
+#cal,#spin{position:relative}
+#cal.notif::after,#spin.notif::after{content:'';position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#ef1f3d;border:2px solid #fff}
+</style>
+<script>
+addEventListener('DOMContentLoaded',()=>{const m=document.querySelector('main');
+const fit=()=>{const s=Math.min(1,(document.body.clientHeight-24)/m.offsetHeight);m.style.transform=s<1?`scale(${s})`:''};
+new ResizeObserver(fit).observe(m);addEventListener('resize',fit);
+const dot=()=>{try{document.querySelector('#cal').classList.toggle('notif',!nextLoginDay().claimed);document.querySelector('#spin').classList.toggle('notif',freeSpinReady())}catch(e){}};
+dot();setInterval(dot,1000);document.addEventListener('dragstart',e=>e.preventDefault())});
+</script>
 </body></html>
