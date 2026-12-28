@@ -729,10 +729,11 @@ k.remove()}
 function komentar(siapa){let w=d.querySelector('.komen');if(!w){w=el('div',null,'komen');d.append(w)}const x=el('div');x.append(el('b',siapa+': '),'Terima kasih atas hadiahnya! 🎁');w.append(x);while(w.children.length>4)w.firstChild.remove();setTimeout(()=>x.remove(),4000)}
 let pesanBaru='';const sudahBaca=new Set();
 async function alertPesan(id,ini){if(sudahBaca.has(id))return;try{const r=await api('angpau_info',{p_id:id});if(ini!==sesi||!r||!r.pesan||sudahBaca.has(id))return;sudahBaca.add(id);
-const k=el('div',null,'alertpesan'),judul=el('h4');judul.append(el('em','KOIN '),r.total.toLocaleString('id-ID')+' dari '+r.nama);k.append(judul,el('p',r.pesan));d.append(k);
+const k=el('div',null,'alertpesan'),judul=el('h4');judul.append(r.total.toLocaleString('id-ID')+' koin dari '+r.nama);k.append(judul,el('small','Pesan:'),el('p',r.pesan));d.append(k);
 let tutup=false;const selesai=()=>{if(tutup)return;tutup=true;k.remove();if(laguDJ)laguDJ.volume=Math.min(1,vmus)};
-if(sound&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(r.total+' koin dari '+r.nama+'. '+r.pesan);u.lang='id-ID';const v=speechSynthesis.getVoices().filter(v=>/^id/i.test(v.lang));u.voice=v.find(v=>/google/i.test(v.name))||v[0]||null;
-u.onstart=()=>{if(laguDJ)laguDJ.volume=.15};u.onend=u.onerror=()=>setTimeout(selesai,2000);speechSynthesis.cancel();speechSynthesis.speak(u)}else setTimeout(selesai,8000);
+if(sound&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(r.total+' koin dari '+r.nama+'. Pesan. '+r.pesan);u.lang='id-ID';const v=speechSynthesis.getVoices().filter(v=>/^id/i.test(v.lang));u.voice=v.find(v=>/google/i.test(v.name))||v[0]||null;
+u.onstart=()=>{if(laguDJ)laguDJ.volume=.15};u.onend=u.onerror=selesai;speechSynthesis.cancel();speechSynthesis.speak(u);
+let mulai=false,hitung=0;const pantauSuara=setInterval(()=>{hitung++;if(speechSynthesis.speaking)mulai=true;if(tutup||(mulai&&!speechSynthesis.speaking)||(!mulai&&hitung>20)){clearInterval(pantauSuara);selesai()}},250)}else setTimeout(selesai,5000);
 setTimeout(selesai,20000)}catch(e){}}
 if(window.speechSynthesis)speechSynthesis.getVoices();
 d.addEventListener('close',()=>{if(!kunci&&window.speechSynthesis)speechSynthesis.cancel()});
@@ -832,6 +833,6 @@ dialog#apdlg{background:linear-gradient(155deg,#fffffff5,#ffffffc7 45%,#ece6fff0
 <style>
 #apdlg textarea{display:block;width:100%;margin-top:8px;padding:10px 12px;border-radius:14px;border:2px solid #c4b5fd;background:#fff;color:#2e1065;font:inherit;resize:none}
 #apdlg .alertpesan,#apdlg.pesta>.alertpesan{position:fixed!important;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 70px);width:min(360px,90vw);margin:0;z-index:6;pointer-events:none;padding:14px 16px;border-radius:8px;background:#000;color:#fff;border:2px solid #fff;box-shadow:5px 5px 0 #fff;text-align:center;overflow-wrap:anywhere}
-.alertpesan h4{margin:0 0 8px;font-size:16px}.alertpesan em{color:#fde047;font-style:normal}.alertpesan p{margin:0;font-size:15px;font-weight:700}
+.alertpesan h4{margin:0 0 8px;font-size:16px}.alertpesan h4{color:#fde047}.alertpesan small{display:block;margin-bottom:2px;font-size:12px;color:#c4b5fd}.alertpesan p{margin:0;font-size:15px;font-weight:700}
 </style>
 </body></html>
