@@ -727,7 +727,7 @@ const akhir=Date.now()+detik*1000;let lalu=0;
 while(ini===sesi){const n=Math.ceil((akhir-Date.now())/1000);if(n<=0)break;if(n!==lalu){lalu=n;angka.textContent=n;if(n<=5){k.classList.remove('mini');k.classList.add('akhir');angka.animate([{transform:'scale(2)',opacity:0},{transform:'scale(1)',opacity:1}],350);beep(n===1?1320:990,.15)}}await jedaMs(100)}
 k.remove()}
 function komentar(siapa){let w=d.querySelector('.komen');if(!w){w=el('div',null,'komen');d.append(w)}const x=el('div');x.append(el('b',siapa+': '),'Terima kasih atas hadiahnya! 🎁');w.append(x);while(w.children.length>4)w.firstChild.remove();setTimeout(()=>x.remove(),4000)}
-let pesanBaru='';const sudahBaca=new Set();
+let pesanBaru='',kotakPesan=null;const sudahBaca=new Set();
 let ws=null,wsRoom='',wsDetak=0,wsRef=0,jalur=0,kirimAkhir=0;
 const wsKirim=(topic,event,payload)=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({topic,event,payload,ref:String(++wsRef)}))};
 function melayang(siapa,teks){let w=d.querySelector('.layang');if(!w){w=el('div',null,'layang');d.append(w)}
@@ -747,9 +747,9 @@ tulisKomen.append(isian,btn('Kirim',kirimKomen));isian.onkeydown=e=>{if(e.key===
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{tulisKomen.style.marginBottom=Math.max(0,innerHeight-visualViewport.height)+'px'});
 d.addEventListener('close',()=>{if(!kunci)putus()});
 async function alertPesan(id,ini){if(sudahBaca.has(id))return;try{const r=await api('angpau_info',{p_id:id});if(ini!==sesi||!r||!r.pesan||sudahBaca.has(id))return;sudahBaca.add(id);
-const k=el('div',null,'alertpesan'),judul=el('h4');judul.append(r.total.toLocaleString('id-ID')+' koin dari '+r.nama);k.append(judul,el('small','Pesan:'),el('p',r.pesan));d.append(k);
+const k=el('div',null,'alertpesan'),judul=el('h4');judul.append(r.total.toLocaleString('id-ID')+' koin dari '+r.nama);const x=btn('✕',()=>{k.remove();kotakPesan=null},'x');x.setAttribute('aria-label','Tutup pesan');k.append(x,judul,el('small','Pesan:'),el('p',r.pesan));kotakPesan={id,k};d.append(k);
 let tutup=false;const pelan=()=>{if(laguDJ)laguDJ.volume=Math.min(1,vmus)};
-const selesai=(tahan=4000)=>{if(tutup)return;tutup=true;pelan();setTimeout(()=>{k.classList.add('hilang');setTimeout(()=>k.remove(),600)},tahan)};
+const selesai=()=>{if(tutup)return;tutup=true;pelan()};
 if(sound&&window.speechSynthesis){
 const v=speechSynthesis.getVoices().filter(v=>/^id/i.test(v.lang)),suara=v.find(v=>/google/i.test(v.name))||v[0]||null;
 const bagian=[r.total+' koin dari '+r.nama+'.','Pesan.',r.pesan];
@@ -758,7 +758,7 @@ const u=new SpeechSynthesisUtterance(bagian[n]);u.lang='id-ID';u.voice=suara;u.r
 let lanjut=false,cadangan=0;const next=()=>{if(lanjut)return;lanjut=true;clearTimeout(cadangan);setTimeout(()=>ucap(n+1),800)};
 u.onend=u.onerror=next;cadangan=setTimeout(next,3000+bagian[n].length*130);
 if(laguDJ)laguDJ.volume=.15;speechSynthesis.speak(u)};
-speechSynthesis.cancel();setTimeout(()=>ucap(0),150)}else selesai(8000)}catch(e){}}
+speechSynthesis.cancel();setTimeout(()=>ucap(0),150)}else selesai()}catch(e){}}
 if(window.speechSynthesis)speechSynthesis.getVoices();
 d.addEventListener('close',()=>{if(!kunci&&window.speechSynthesis)speechSynthesis.cancel()});
 async function ruang(id){const ini=++sesi,r=await detail(id);if(ini!==sesi)return;
@@ -767,7 +767,7 @@ const saldo=el('div',null,'saldo'),info=el('p',null,'info'),isiSaldo=()=>{saldo.
 const atas=[saldo,el('h3',r.room),el('p','Room '+r.kode+', total '+r.total+' koin'),info];
 if(r.selesai){const h=el('div',null,'hasil');if(r.punyaku>0){h.append(koin(72),el('h3','+'+r.punyaku+' koin'),el('p','Sudah masuk ke saldo kamu.'))}else h.append(el('p',r.punyaku==null?'Kamu telat, angpaunya sudah selesai dibagi.':'Belum hoki kali ini.'));atas.push(h)}
 if(r.vip)atas.splice(1,0,el('span','VIP ROOM','lencana'));
-const tanya=d.querySelector('.yakin'),gabung=d.querySelector('.gabung');kunci=true;buka(btn('Keluar',tanyaKeluar,'keluar'),...atas,daftar(r));if(tanya)d.append(tanya);if(gabung)d.append(gabung);hadir(id);d.append(tulisKomen);sambung(id);d.scrollTop=0;
+const tanya=d.querySelector('.yakin'),gabung=d.querySelector('.gabung');kunci=true;buka(btn('Keluar',tanyaKeluar,'keluar'),...atas,daftar(r));if(tanya)d.append(tanya);if(gabung)d.append(gabung);hadir(id);if(kotakPesan&&kotakPesan.id===id){kotakPesan.k.classList.toggle('diam',!!r.selesai);if(r.selesai)info.after(kotakPesan.k);else d.append(kotakPesan.k)}d.append(tulisKomen);sambung(id);d.scrollTop=0;
 if(r.selesai)return;
 pesta(ini);alertPesan(id,ini);
 await mundur(ini,r.tunggu);if(ini!==sesi)return;
@@ -872,5 +872,9 @@ dialog#apdlg{background:linear-gradient(155deg,#fffffff5,#ffffffc7 45%,#ece6fff0
 .layang b{font-weight:800}
 @keyframes layang{to{transform:translateX(calc(-100vw - 100%))}}
 .alertpesan{transition:opacity .6s}.alertpesan.hilang{opacity:0}
+</style>
+<style>
+#apdlg .alertpesan .x{position:absolute;top:-10px;right:-10px;width:30px;height:30px;margin:0;padding:0;border-radius:50%;border:2px solid #fff;background:#e11d48;color:#fff;pointer-events:auto}
+#apdlg .alertpesan.diam,#apdlg.pesta>.alertpesan.diam{position:relative!important;left:auto;top:auto;transform:none;margin:12px auto}
 </style>
 </body></html>
