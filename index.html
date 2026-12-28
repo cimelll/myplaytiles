@@ -510,12 +510,13 @@ function tampil(isi){const box=q('#amisi');box.replaceChildren(...String(isi).sp
 function set(stok,mati){kartu.querySelector('small').textContent=stok;kartu.disabled=mati}
 function bayar(){if(localStorage.getItem('vm-ampaid'))return;coins-=HARGA;localStorage.setItem('vm-ampaid','1');keepPurse();dirty=true;q('#info').innerHTML=pic('coin',26)+' '+coins;q('#have').innerHTML=pic('coin',28)+' '+coins}
 async function cek(){q('#amisi').hidden=true;q('#ammsg').textContent='';set('mengecek...',true);
-try{const r=await rpc('am_status',{p_token:token()});if(r.isi){bayar();set('milikmu',true);tampil(r.isi)}else if(r.stok>0)set('stok 1',false);else set('stok habis',true)}
+try{const r=await rpc('am_status',{p_token:token()});if(!r.isi)localStorage.removeItem('vm-ampaid');
+if(r.isi){bayar();localStorage.setItem('vm-amisi',r.isi);if(!riwayat().some(x=>x.nama.startsWith('AM Prem')))catat('AM Prem 1 Tahun',HARGA);else tampilRiwayat();set('milikmu',true);tampil(r.isi)}else if(r.stok>0)set('stok 1',false);else set('stok habis',true)}
 catch(e){set('belum dicek',true)}}
 q('#cart').addEventListener('click',cek);
 kartu.onclick=async()=>{const m=t=>q('#ammsg').textContent=t;if(sibuk)return;if(coins<HARGA){m('Koin kamu belum cukup.');return}
 sibuk=true;if(!await tanya()){sibuk=false;return}kartu.disabled=true;
-try{const isi=await rpc('am_buy',{p_token:token(),p_name:profile&&profile.name||''});bayar();catat('AM Prem 1 Tahun',HARGA);amNotif();set('milikmu',true);tampil(isi);m('Pembelian berhasil. Simpan datanya.');window.amNotif&&amNotif()}
+try{const isi=await rpc('am_buy',{p_token:token(),p_name:profile&&profile.name||''});bayar();localStorage.setItem('vm-amisi',isi);catat('AM Prem 1 Tahun',HARGA);amNotif();set('milikmu',true);tampil(isi);m('Pembelian berhasil. Simpan datanya.');window.amNotif&&amNotif()}
 catch(e){if(String(e.message).includes('habis')){set('stok habis',true);m('Yah, sudah dibeli orang lain. Koin kamu tidak dipotong.')}else{kartu.disabled=false;m('Gagal membeli, coba lagi.')}}sibuk=false}})();
 </script>
 <style>
@@ -539,21 +540,29 @@ dialog#amask::backdrop{background:#2a1b5266}
 (()=>{const el=document.querySelector('#amjalan');let sibuk=false;
 window.amNotif=async()=>{if(sibuk||document.hidden)return;sibuk=true;
 try{const nama=await sb('/rest/v1/rpc/am_hari_ini',{method:'POST',body:'{}'});
-if(nama){const s=document.createElement('span');s.textContent=nama+' telah membeli AM Prem 1 Tahun';el.replaceChildren(s);el.showPopover();
+if(typeof nama==='string'&&nama){const s=document.createElement('span');s.textContent=nama+' telah membeli AM Prem 1 Tahun';el.replaceChildren(s);el.showPopover();
 s.onanimationend=()=>{el.hidePopover();sibuk=false};return}}catch(e){}sibuk=false};
 setTimeout(amNotif,3000);setInterval(amNotif,60000)})();
 </script>
 <style>
+#riw .aksiam{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}#shop #riw .aksiam button{width:100%;padding:8px;font-size:12px;background:#ece4ff}#riw .dataam{width:100%;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;font-weight:600}
 #riw{margin-top:8px;text-align:left}#riw ul{list-style:none;margin:6px 0;padding:0;max-height:180px;overflow:auto;touch-action:pan-y}
-#riw li{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;margin-bottom:5px;border-radius:14px;background:#fff;font-size:12px;font-weight:800}
+#riw li{flex-wrap:wrap;display:flex;justify-content:space-between;gap:8px;padding:7px 10px;margin-bottom:5px;border-radius:14px;background:#fff;font-size:12px;font-weight:800}
 </style>
 <script>
+function dataAM(li){const isi=localStorage.getItem('vm-amisi');if(!isi)return;
+const lihat=document.createElement('button'),salin=document.createElement('button'),box=document.createElement('div'),aksi=document.createElement('div');
+aksi.className='aksiam';lihat.textContent='Lihat data';salin.textContent='Salin data';box.className='dataam';box.hidden=true;
+box.replaceChildren(...isi.split(/(https:\/\/\S+)/).map(s=>{if(!s.startsWith('https://'))return s;const a=document.createElement('a');a.href=s;a.textContent=s;a.target='_blank';a.rel='noopener';return a}));
+lihat.onclick=()=>{box.hidden=!box.hidden;lihat.textContent=box.hidden?'Lihat data':'Tutup data'};
+salin.onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(isi)}catch(e){const t=document.createElement('textarea');t.value=isi;li.append(t);t.select();ok=document.execCommand('copy');t.remove()}salin.textContent=ok?'Tersalin':'Gagal salin';setTimeout(()=>salin.textContent='Salin data',1500)};
+aksi.append(lihat,salin);li.append(aksi,box)}
 function riwayat(){try{return JSON.parse(localStorage.getItem('vm-riwayat'))||[]}catch(e){return []}}
 function catat(nama,harga){try{localStorage.setItem('vm-riwayat',JSON.stringify([{nama,harga,w:Date.now()},...riwayat()].slice(0,50)))}catch(e){}tampilRiwayat()}
 function tampilRiwayat(){const ul=$('#riw ul');if(!ul)return;const data=riwayat();
 ul.replaceChildren(...(data.length?data:[null]).map(x=>{const li=document.createElement('li');if(!x){li.textContent='Belum ada pembelian.';return li}
 const a=document.createElement('span');a.textContent=x.nama+' · '+new Date(x.w).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-const b=document.createElement('span');b.innerHTML=pic('coin',14)+' '+(+x.harga||0);li.append(a,b);return li}))}
+const b=document.createElement('span');b.innerHTML=pic('coin',14)+' '+(+x.harga||0);li.append(a,b);if(x.nama.startsWith('AM Prem'))dataAM(li);return li}))}
 (()=>{const d=document.createElement('div');d.id='riw';d.innerHTML='<p class="sec">Riwayat pembelian</p><ul></ul>';$('#sx').before(d);tampilRiwayat();
 document.addEventListener('click',e=>{if(!e.target.closest('#ok')||!pickId)return;const awal=coins,id=pickId;setTimeout(()=>{if(coins<awal){const n=(awal-coins)/PRICE[id][1];catat(PRICE[id][0]+' x'+n,awal-coins)}},0)},true);
 })();
