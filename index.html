@@ -715,10 +715,16 @@ lantai.forEach((m,n)=>m.color.setHSL((n*.13+Math.floor(t*2)*.17)%1,.8,.28));gari
 ren.render(sc,cam);requestAnimationFrame(gerak)};requestAnimationFrame(gerak)}catch(e){}}
 let pantau='';
 function toast(t){let w=d.querySelector('.gabung');if(!w){w=el('div',null,'gabung');d.append(w)}const x=el('div',t);w.append(x);setTimeout(()=>x.remove(),3500)}
-async function hadir(id){if(pantau===id)return;pantau=id;const kenal=new Set();
-while(pantau===id&&d.open){try{const l=await api('angpau_masuk',{p_id:id,p_player:playerId(),p_nama:nama()});if(pantau!==id||!d.open)break;l.forEach(o=>{if(!kenal.has(o.k)){kenal.add(o.k);toast(o.nama+' telah bergabung ke ruangan ini')}})}catch(e){}await jedaMs(2000)}
+async function hadir(id){if(pantau===id)return;pantau=id;const kenal=new Set(),poinLama=new Map();let awal=true;
+while(pantau===id&&d.open){try{const l=await api('angpau_masuk',{p_id:id,p_player:playerId(),p_nama:nama()});if(pantau!==id||!d.open)break;l.forEach(o=>{if(!kenal.has(o.k)){kenal.add(o.k);toast(o.nama+' telah bergabung ke ruangan ini')}const p=o.poin||0;if(!awal&&!o.saya&&p>(poinLama.get(o.k)||0))komentar(o.nama);poinLama.set(o.k,p)});awal=false}catch(e){}await jedaMs(1500)}
 if(pantau===id)pantau=''}
 d.addEventListener('close',()=>{if(!kunci)pantau=''});
+async function mundur(ini,detik){if(detik<=0)return;const k=el('div',null,'mundur'),angka=el('strong'),g=gambar();
+const t=btn('Kecilkan',()=>{t.textContent=k.classList.toggle('mini')?'Besarkan':'Kecilkan'});k.append(g,el('p','Hujan angpau akan dimulai dalam'),angka,t);d.append(k);
+const akhir=Date.now()+detik*1000;let lalu=0;
+while(ini===sesi){const n=Math.ceil((akhir-Date.now())/1000);if(n<=0)break;if(n!==lalu){lalu=n;angka.textContent=n;if(n<=5){k.classList.remove('mini');k.classList.add('akhir');angka.animate([{transform:'scale(2)',opacity:0},{transform:'scale(1)',opacity:1}],350);beep(n===1?1320:990,.15)}}await jedaMs(100)}
+k.remove()}
+function komentar(siapa){let w=d.querySelector('.komen');if(!w){w=el('div',null,'komen');d.append(w)}const x=el('div');x.append(el('b',siapa+': '),'Terima kasih atas hadiahnya! 🎁');w.append(x);while(w.children.length>4)w.firstChild.remove();setTimeout(()=>x.remove(),4000)}
 async function ruang(id){const ini=++sesi,r=await detail(id);if(ini!==sesi)return;
 if($('#shop').open)$('#shop').close();
 const saldo=el('div',null,'saldo'),info=el('p',null,'info'),isiSaldo=()=>{saldo.replaceChildren(koin(24),' '+coins)};isiSaldo();
@@ -728,18 +734,18 @@ if(r.vip)atas.splice(1,0,el('span','VIP ROOM','lencana'));
 const tanya=d.querySelector('.yakin'),gabung=d.querySelector('.gabung');kunci=true;buka(btn('Keluar',tanyaKeluar,'keluar'),...atas,daftar(r));if(tanya)d.append(tanya);if(gabung)d.append(gabung);hadir(id);d.scrollTop=0;
 if(r.selesai)return;
 pesta(ini);
-for(let t=r.tunggu;t>0;t--){info.textContent='Angpau turun dalam '+t+' detik';await jedaMs(1000);if(ini!==sesi)return}
+await mundur(ini,r.tunggu);if(ini!==sesi)return;
 const lama=r.tunggu>0?30:r.sisa;if(lama>0)await hujan(id,ini,info,lama);
 while(ini===sesi){info.textContent='Menghitung pembagian koin...';await jedaMs(2500);if(ini!==sesi)return;try{const x=await detail(id);if(x.selesai){if(ini===sesi)await ruang(id);return}}catch(e){info.textContent='Internet terputus, mencoba lagi...'}}}
 async function hujan(id,ini,info,lama){let tap=0,terkirim=0;const langit=el('div',null,'langit');d.append(langit);
 const setor=async()=>{if(tap===terkirim)return;const n=tap;try{await api('angpau_setor',{p_id:id,p_player:playerId(),p_nama:nama(),p_tap:n});terkirim=n}catch(e){info.textContent='Tap gagal terkirim: '+e.message}};
 const jenis=()=>{const x=Math.random();return x<.1?'emas':x<.35?'pink':''};
 const turun=()=>{const j=jenis(),k=btn('',null,'hujan '+j);k.innerHTML=art();k.style.left=Math.random()*80+'%';k.onanimationend=()=>k.remove();
-k.onpointerdown=ev=>{ev.preventDefault();k.remove();const acak=Math.random(),poin=j==='emas'?3+Math.floor(acak*3):acak<.4?0:j==='pink'?2:1;
+k.onpointerdown=ev=>{ev.preventDefault();k.remove();komentar(nama());const acak=Math.random(),poin=j==='emas'?3+Math.floor(acak*3):acak<.4?0:j==='pink'?2:1;
 const c=poin?koin(30+poin*5):el('span','Zonk','zonk');c.classList.add('letup');c.style.left=ev.clientX-20+'px';c.style.top=ev.clientY-20+'px';d.append(c);setTimeout(()=>c.remove(),700);
 if(poin){if(!tap)tulis('vm-tunggu',[...baca('vm-tunggu'),id]);tap+=poin}beep(poin?700+poin*120:220,.08)};langit.append(k)};
 const akhir=Date.now()+lama*1000;let hit=0;
-while(Date.now()<akhir&&ini===sesi){turun();if(hit%9===8)setor();info.textContent=Math.ceil((akhir-Date.now())/1000)+' detik, poin hoki '+tap;hit++;await jedaMs(550)}
+while(Date.now()<akhir&&ini===sesi){turun();if(hit%4===3)setor();info.textContent=Math.ceil((akhir-Date.now())/1000)+' detik, poin hoki '+tap;hit++;await jedaMs(470)}
 langit.remove();await setor()}
 const pop=el('div');pop.id='appop';pop.setAttribute('popover','manual');document.body.append(pop);const lihat=new Set();let waktu=0;
 async function cek(){if(document.hidden)return;baca('vm-tunggu').forEach(id=>{if(!d.open)detail(id).catch(()=>{})});if(pop.matches(':popover-open'))return;try{const l=await api('angpau_aktif',{p_player:playerId()});const a=l.find(x=>!lihat.has(x.id));if(!a)return;
@@ -775,7 +781,7 @@ dialog#apdlg{background:linear-gradient(155deg,#fffffff5,#ffffffc7 45%,#ece6fff0
 #apdlg h3{color:#5b21b6}#apdlg li{background:#fff;box-shadow:0 4px 10px -6px #5b21b6}
 #apdlg .saldo{background:#fff;box-shadow:inset 0 1px 2px #fff,0 6px 14px -8px #5b21b6}
 #apdlg .info{font-size:18px;font-weight:800;min-height:1.4em}
-#apdlg .langit .hujan{animation:apturun 4.2s linear forwards}
+#apdlg .langit .hujan{animation:apturun 3.5s linear forwards}
 @keyframes apturun{to{transform:translateY(calc(100vh + 100px))}}
 #appop{background:linear-gradient(145deg,#fffffffa,#ece4fff2);color:#2e1065;border-color:#fff}#appop button{background:#7c2ae8;color:#fff}
 </style>
@@ -800,5 +806,15 @@ dialog#apdlg{background:linear-gradient(155deg,#fffffff5,#ffffffc7 45%,#ece6fff0
 @keyframes apgabung{0%{transform:translateX(-120%)}10%,88%{transform:none}100%{transform:translateX(-120%);opacity:0}}
 #apdlg .lencana{display:block;width:max-content;margin:8px auto 0;padding:5px 16px;border-radius:999px;background:linear-gradient(135deg,#fff3b0,#f5b014);color:#4a2c00;font-weight:900;letter-spacing:2px}
 #appop.vip{background:linear-gradient(135deg,#fff3b0,#f5b014);color:#4a2c00;border-color:#fff}
+</style>
+<style>
+#apdlg .mundur,#apdlg.pesta>.mundur{position:fixed!important;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(300px,82%);margin:0;padding:18px;border-radius:28px;background:#2e1065d9;color:#fff;text-align:center;font-weight:800}
+#apdlg .mundur strong{display:block;font:400 110px/1.1 'Luckiest Guy',cursive;color:#fde68a}
+#apdlg .mundur .ang{width:96px;height:125px}
+#apdlg .mundur.mini,#apdlg.pesta>.mundur.mini{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);left:auto;right:12px;transform:none;width:120px;padding:8px}
+#apdlg .mundur.mini .ang{width:30px;height:39px}#apdlg .mundur.mini p{display:none}#apdlg .mundur.mini strong{font-size:34px}#apdlg .mundur.mini button{font-size:11px;padding:6px}
+#apdlg .mundur.akhir,#apdlg.pesta>.mundur.akhir{background:none}#apdlg .mundur.akhir .ang,#apdlg .mundur.akhir button{display:none}#apdlg .mundur.akhir{text-shadow:0 3px 10px #000}
+#apdlg .komen,#apdlg.pesta>.komen{position:fixed!important;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);margin:0;z-index:5;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;gap:5px;max-width:85%}
+.komen>div{padding:6px 12px;border-radius:16px;background:#000a;color:#fff;font-size:13px;text-align:left}.komen b{color:#fde68a}
 </style>
 </body></html>
