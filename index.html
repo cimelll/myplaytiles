@@ -654,10 +654,11 @@ const harga=sel*1.5,kurang=harga>coins;$('#apbuy').disabled=!sel||kurang;$('#apb
 $('#apstok').replaceChildren(...simpanan().map((isi,n)=>{const b=btn('Terbangkan angpau tersimpan, isi '+isi,()=>pilihan(n,isi));b.id='apsimpan';return b}))}
 function pilihan(n,isi){const room=nama().slice(0,13)+"'s room";
 let jeda=5;const w=el('div',null,'apjeda');[['5 detik',5],['10 detik',10],['1 menit',60]].forEach(([t,v])=>{const b=btn(t,()=>{jeda=v;[...w.children].forEach(c=>c.setAttribute('aria-pressed',c===b))});b.setAttribute('aria-pressed',v===5);w.append(b)});
-const p=el('p'),kirim=btn('Terbangkan angpau',()=>terbang(n,kirim,p,room,jeda),'main');
-buka(gambar(),el('h3',room),el('p','Isi '+isi+' koin. Kapan angpaunya turun?'),w,p,kirim,btn('Simpan angpau',()=>d.close()))}
+const psn=el('textarea');psn.maxLength=150;psn.rows=3;psn.placeholder='Tulis pesanmu (dibacakan di room)';
+const p=el('p'),kirim=btn('Terbangkan angpau',()=>{pesanBaru=psn.value.trim();terbang(n,kirim,p,room,jeda)},'main');
+buka(gambar(),el('h3',room),el('p','Isi '+isi+' koin. Kapan angpaunya turun?'),w,psn,p,kirim,btn('Simpan angpau',()=>d.close()))}
 async function terbang(n,b,p,room,jeda){if(sibuk)return;const a=simpanan(),isi=a[n];if(!isi)return;sibuk=true;b.disabled=true;
-try{const id=await api('angpau_kirim',{p_player:playerId(),p_nama:nama(),p_total:isi,p_room:room,p_jeda:jeda});const sisa=simpanan();sisa.splice(sisa.indexOf(isi),1);simpan(sisa);render();lihat.add(id);await ruang(id).catch(()=>d.close())}
+try{const id=await api('angpau_kirim',{p_player:playerId(),p_nama:nama(),p_total:isi,p_room:room,p_jeda:jeda});const sisa=simpanan();sisa.splice(sisa.indexOf(isi),1);simpan(sisa);render();lihat.add(id);if(pesanBaru)await api('angpau_pesan',{p_id:id,p_player:playerId(),p_pesan:pesanBaru}).catch(()=>{});await ruang(id).catch(()=>d.close())}
 catch(e){p.textContent='Belum bisa diterbangkan, angpau tetap tersimpan.';b.disabled=false}sibuk=false}
 const koin=(u=20)=>{const g=el('span',null,'ungu');g.innerHTML='<svg width="'+u+'" height="'+u+'" viewBox="0 0 40 40" aria-hidden="true"><use href="#apkoin"/></svg>';return g};
 function daftar(r){const u=el('ul');u.append(...r.daftar.map(k=>{const li=el('li'),v=el('b',r.selesai?k.koin+' ':k.tap+' poin hoki ');if(r.selesai)v.append(koin(16));li.append(el('span',k.nama),v);return li}));if(!r.daftar.length)u.append(el('li','Belum ada yang ikut.'));return u}
@@ -726,6 +727,15 @@ const akhir=Date.now()+detik*1000;let lalu=0;
 while(ini===sesi){const n=Math.ceil((akhir-Date.now())/1000);if(n<=0)break;if(n!==lalu){lalu=n;angka.textContent=n;if(n<=5){k.classList.remove('mini');k.classList.add('akhir');angka.animate([{transform:'scale(2)',opacity:0},{transform:'scale(1)',opacity:1}],350);beep(n===1?1320:990,.15)}}await jedaMs(100)}
 k.remove()}
 function komentar(siapa){let w=d.querySelector('.komen');if(!w){w=el('div',null,'komen');d.append(w)}const x=el('div');x.append(el('b',siapa+': '),'Terima kasih atas hadiahnya! 🎁');w.append(x);while(w.children.length>4)w.firstChild.remove();setTimeout(()=>x.remove(),4000)}
+let pesanBaru='';const sudahBaca=new Set();
+async function alertPesan(id,ini){if(sudahBaca.has(id))return;try{const r=await api('angpau_info',{p_id:id});if(ini!==sesi||!r||!r.pesan||sudahBaca.has(id))return;sudahBaca.add(id);
+const k=el('div',null,'alertpesan'),judul=el('h4');judul.append(el('em','KOIN '),r.total.toLocaleString('id-ID')+' dari '+r.nama);k.append(judul,el('p',r.pesan));d.append(k);
+let tutup=false;const selesai=()=>{if(tutup)return;tutup=true;k.remove();if(laguDJ)laguDJ.volume=Math.min(1,vmus)};
+if(sound&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(r.total+' koin dari '+r.nama+'. '+r.pesan);u.lang='id-ID';const v=speechSynthesis.getVoices().filter(v=>/^id/i.test(v.lang));u.voice=v.find(v=>/google/i.test(v.name))||v[0]||null;
+u.onstart=()=>{if(laguDJ)laguDJ.volume=.15};u.onend=u.onerror=()=>setTimeout(selesai,2000);speechSynthesis.cancel();speechSynthesis.speak(u)}else setTimeout(selesai,8000);
+setTimeout(selesai,20000)}catch(e){}}
+if(window.speechSynthesis)speechSynthesis.getVoices();
+d.addEventListener('close',()=>{if(!kunci&&window.speechSynthesis)speechSynthesis.cancel()});
 async function ruang(id){const ini=++sesi,r=await detail(id);if(ini!==sesi)return;
 if($('#shop').open)$('#shop').close();
 const saldo=el('div',null,'saldo'),info=el('p',null,'info'),isiSaldo=()=>{saldo.replaceChildren(koin(24),' '+coins)};isiSaldo();
@@ -734,7 +744,7 @@ if(r.selesai){const h=el('div',null,'hasil');if(r.punyaku>0){h.append(koin(72),e
 if(r.vip)atas.splice(1,0,el('span','VIP ROOM','lencana'));
 const tanya=d.querySelector('.yakin'),gabung=d.querySelector('.gabung');kunci=true;buka(btn('Keluar',tanyaKeluar,'keluar'),...atas,daftar(r));if(tanya)d.append(tanya);if(gabung)d.append(gabung);hadir(id);d.scrollTop=0;
 if(r.selesai)return;
-pesta(ini);
+pesta(ini);alertPesan(id,ini);
 await mundur(ini,r.tunggu);if(ini!==sesi)return;
 const lama=r.tunggu>0?30:r.sisa;if(lama>0)await hujan(id,ini,info,lama);
 while(ini===sesi){info.textContent='Menghitung pembagian koin...';await jedaMs(2500);if(ini!==sesi)return;try{const x=await detail(id);if(x.selesai){if(ini===sesi)await ruang(id);return}}catch(e){info.textContent='Internet terputus, mencoba lagi...'}}}
@@ -818,5 +828,10 @@ dialog#apdlg{background:linear-gradient(155deg,#fffffff5,#ffffffc7 45%,#ece6fff0
 #apdlg .mundur.akhir strong{position:static;display:block;font-size:150px}#apdlg .mundur.akhir .ang,#apdlg .mundur.akhir .tutup{display:none}
 #apdlg .komen,#apdlg.pesta>.komen{position:fixed!important;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);margin:0;z-index:5;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;gap:5px;max-width:85%}
 .komen>div{padding:6px 12px;border-radius:16px;background:#000a;color:#fff;font-size:13px;text-align:left}.komen b{color:#fde68a}
+</style>
+<style>
+#apdlg textarea{display:block;width:100%;margin-top:8px;padding:10px 12px;border-radius:14px;border:2px solid #c4b5fd;background:#fff;color:#2e1065;font:inherit;resize:none}
+#apdlg .alertpesan,#apdlg.pesta>.alertpesan{position:fixed!important;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 70px);width:min(360px,90vw);margin:0;z-index:6;pointer-events:none;padding:14px 16px;border-radius:8px;background:#000;color:#fff;border:2px solid #fff;box-shadow:5px 5px 0 #fff;text-align:center;overflow-wrap:anywhere}
+.alertpesan h4{margin:0 0 8px;font-size:16px}.alertpesan em{color:#fde047;font-style:normal}.alertpesan p{margin:0;font-size:15px;font-weight:700}
 </style>
 </body></html>
