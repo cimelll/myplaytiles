@@ -642,7 +642,7 @@ const api=(fn,body)=>sb('/rest/v1/rpc/'+fn,{method:'POST',body:JSON.stringify(bo
 const nama=()=>(typeof profile!=='undefined'&&profile&&profile.name)||'Pemain';
 const simpanan=()=>{try{return JSON.parse(localStorage.getItem('vm-angpau'))||[]}catch(e){return []}};
 const simpan=a=>{try{localStorage.setItem('vm-angpau',JSON.stringify(a))}catch(e){}};
-const uang=()=>{keepPurse();$('#info').innerHTML=pic('coin',26)+' '+coins};
+const uang=()=>{keepPurse();$('#info').innerHTML=$('#have').innerHTML=pic('coin',26)+' '+coins};
 let sel=0,sibuk=false;
 const box=el('div');box.innerHTML='<p class="sec">Angpau ungu buat dibagi</p><div id="apk"></div><p id="apmsg" role="status"></p><button type="button" id="apbuy" class="main" disabled>Pilih angpau dulu</button><div id="apstok"></div>';
 $('#cpk').previousElementSibling.before(box);
@@ -651,7 +651,7 @@ const buka=(...isi)=>{d.replaceChildren(...isi);if(!d.open)d.showModal()};
 const gambar=c=>{const g=el('div');g.innerHTML=art(c);return g};
 function render(){$('#apk').replaceChildren(...COINPK.map(([isi])=>{const b=btn('',()=>{sel=isi;render()});b.setAttribute('aria-pressed',sel===isi);b.innerHTML=art()+'<b>Isi '+isi+'</b><small>'+pic('coin',16)+' '+isi*1.5+'</small>';return b}));
 const harga=sel*1.5,kurang=harga>coins;$('#apbuy').disabled=!sel||kurang;$('#apbuy').textContent=sel?'Beli angpau, '+harga+' koin':'Pilih angpau dulu';$('#apmsg').textContent=sel&&kurang?'Koin belum cukup, kurang '+(harga-coins)+' koin.':'';
-$('#apstok').replaceChildren(...simpanan().map((isi,n)=>{const b=btn('Terbangkan angpau tersimpan, isi '+isi,()=>terbang(n,b));b.id='apsimpan';return b}))}
+$('#apstok').replaceChildren(...simpanan().map((isi,n)=>{const b=btn('Terbangkan angpau tersimpan, isi '+isi,()=>pilihan(n,isi));b.id='apsimpan';return b}))}
 function pilihan(n,isi){const room=el('input');room.placeholder='Nama room';room.maxLength=20;room.value='Room '+nama().slice(0,14);
 let jeda=0;const w=el('div',null,'apjeda');[['Langsung',0],['5 detik',5],['10 detik',10],['1 menit',60]].forEach(([t,v])=>{const b=btn(t,()=>{jeda=v;[...w.children].forEach(c=>c.setAttribute('aria-pressed',c===b))});b.setAttribute('aria-pressed',v===0);w.append(b)});
 const p=el('p'),kirim=btn('Terbangkan angpau',()=>terbang(n,kirim,p,room.value.trim()||'Room angpau',jeda),'main');
@@ -663,20 +663,25 @@ const koin=(u=20)=>{const g=el('span',null,'ungu');g.innerHTML=pic('coin',u);ret
 function daftar(r){const u=el('ul');u.append(...r.daftar.map(k=>{const li=el('li'),v=el('b',k.koin+' ');v.append(koin(16));li.append(el('span',k.nama),v);return li}));if(!r.daftar.length)u.append(el('li','Belum ada yang dapat.'));return u}
 let sesi=0;d.addEventListener('close',()=>sesi++);
 async function ruang(id){const ini=++sesi,r=await api('angpau_detail',{p_id:id,p_player:playerId()});if(ini!==sesi)return;
-const atas=[el('h3',r.room),el('p','Room '+r.kode+', angpau dari '+r.nama+', total '+r.total+' koin')],info=el('p');
-if(r.punyaku!=null){const h=el('div',null,'hasil');h.append(koin(72),el('h3','+'+r.punyaku+' koin'));atas.push(h)}else if(r.daftar.length>=10)info.textContent='Angpaunya sudah habis. Belum hoki kali ini.';
-buka(...atas,info,daftar(r),btn('Segarkan daftar',()=>ruang(id).catch(()=>{})),btn('Tutup',()=>d.close()));
-if(r.punyaku!=null||r.daftar.length>=10)return;
+if($('#shop').open)$('#shop').close();
+const saldo=el('div',null,'saldo'),isiSaldo=()=>{saldo.innerHTML=pic('coin',22)+' '+coins};isiSaldo();
+const info=el('p'),habis=r.punyaku==null&&r.daftar.length>=10,hasil=el('div',null,'hasil');
+if(r.punyaku!=null){hasil.append(koin(72),el('h3','+'+r.punyaku+' koin'),el('p','Sudah masuk ke saldo kamu.'))}else if(habis)info.textContent='Angpaunya sudah habis. Belum hoki kali ini.';
+buka(saldo,el('h3',r.room),el('p','Room '+r.kode+', angpau dari '+r.nama+', total '+r.total+' koin'),hasil,info,daftar(r),btn('Segarkan daftar',()=>ruang(id).catch(()=>{})),btn('Keluar room',()=>d.close()));
+d.scrollTop=0;if(r.punyaku!=null||habis)return;
 for(let t=r.tunggu;t>0;t--){info.textContent='Angpau turun dalam '+t+' detik';await jedaMs(1000);if(ini!==sesi)return}
-hujan(id,ini,info)}
+hujan(id,ini,info,isiSaldo)}
 const jedaMs=ms=>new Promise(r=>setTimeout(r,ms));
-async function hujan(id,ini,info){let kena=0;info.textContent='Tap angpaunya!';const semua=[];
-for(let n=0;n<28;n++){const k=btn('',null,'hujan');k.innerHTML=art();k.style.left=Math.random()*82+'%';k.style.animationDelay=Math.random()*3.5+'s';
-k.onpointerdown=()=>{kena++;const c=koin(48);c.classList.add('letup');c.style.left=k.offsetLeft+'px';c.style.top=k.getBoundingClientRect().top-d.getBoundingClientRect().top+d.scrollTop+'px';k.remove();d.append(c);beep(660+kena*40,.1);setTimeout(()=>c.remove(),700);info.textContent='Tertangkap: '+kena};semua.push(k);d.append(k)}
-await jedaMs(5400);semua.forEach(k=>k.remove());if(ini!==sesi)return;
-if(!kena){info.textContent='Belum ada yang ketangkap.';info.after(btn('Coba lagi',e=>{e.target.remove();hujan(id,ini,info)},'main'));return}
-try{const r=await api('angpau_ambil',{p_id:id,p_player:playerId(),p_nama:nama()});if(r.baru){coins+=r.koin;uang();beep(880,.15);beep(1320,.2,.1)}if(ini===sesi)await ruang(id)}
-catch(e){if(ini===sesi)info.textContent=/habis/.test(e.message)?'Angpaunya sudah habis. Belum hoki kali ini.':'Internet terputus. Tutup lalu masuk lagi.'}}
+async function hujan(id,ini,info,isiSaldo){let kena=0,minta=null;info.textContent='Tap angpaunya!';
+const langit=el('div',null,'langit');d.append(langit);
+const ambil=async()=>{try{const r=await api('angpau_ambil',{p_id:id,p_player:playerId(),p_nama:nama()});if(r.baru){coins+=r.koin;uang();isiSaldo();beep(880,.15);beep(1320,.2,.1)}
+const g=el('div','+'+r.koin+' koin masuk ','dapat');g.append(koin(30));if(ini===sesi)d.append(g);setTimeout(()=>g.remove(),2200);return true}
+catch(e){info.textContent=/habis/.test(e.message)?'Angpaunya sudah habis. Belum hoki kali ini.':'Koin gagal diambil: '+e.message;return false}};
+for(let n=0;n<32;n++){const k=btn('',null,'hujan');k.innerHTML=art();k.style.left=Math.random()*84+'%';k.style.animationDelay=Math.random()*4+'s';
+k.onpointerdown=ev=>{ev.preventDefault();if(k.disabled)return;k.disabled=true;kena++;const c=koin(40);c.classList.add('letup');c.style.left=ev.clientX-20+'px';c.style.top=ev.clientY-20+'px';k.remove();d.append(c);setTimeout(()=>c.remove(),700);beep(660+kena*30,.1);if(!minta)minta=ambil()};langit.append(k)}
+await jedaMs(7000);langit.remove();if(ini!==sesi)return;
+if(!minta){info.textContent='Belum ada yang ketangkap.';info.after(btn('Coba lagi',e=>{e.target.remove();hujan(id,ini,info,isiSaldo)},'main'));return}
+if(await minta&&ini===sesi){await jedaMs(800);if(ini===sesi)ruang(id).catch(()=>{})}}
 const pop=el('div');pop.id='appop';pop.setAttribute('popover','manual');document.body.append(pop);const lihat=new Set();let waktu=0;
 async function cek(){if(document.hidden||pop.matches(':popover-open'))return;try{const l=await api('angpau_aktif',{p_player:playerId()});const a=l.find(x=>!lihat.has(x.id));if(!a)return;
 const host=[...document.querySelectorAll('dialog:modal')].pop()||document.body;if(host===d)return;host.append(pop);lihat.add(a.id);
@@ -694,5 +699,16 @@ new MutationObserver(render).observe($('#have'),{childList:true});render();setTi
 #apdlg .letup{position:absolute;pointer-events:none;animation:apletup .7s ease-out forwards}
 @keyframes apletup{40%{transform:scale(1.5) rotateY(180deg)}to{transform:translateY(-70px) rotateY(360deg);opacity:0}}
 #apdlg .hasil{animation:apgoyang .8s}
+</style>
+<style>
+dialog#apdlg{width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:100dvh!important;margin:0;border:0;border-radius:0;padding:calc(env(safe-area-inset-top,0px) + 16px) 20px calc(env(safe-area-inset-bottom,0px) + 24px)}
+#apdlg>*{max-width:380px;margin-left:auto;margin-right:auto}
+#apdlg .saldo{display:flex;justify-content:center;align-items:center;gap:6px;width:max-content;padding:6px 16px;border-radius:999px;background:#ffffff26;font-weight:800;font-size:18px}
+#apdlg .langit{position:fixed;inset:0;max-width:none;overflow:hidden;pointer-events:none;z-index:3}
+#apdlg .langit .hujan{position:absolute;top:-80px;width:60px;margin:0;padding:8px;border:0;background:none;pointer-events:auto;touch-action:none;animation:apturun 2.8s linear forwards}
+#apdlg .langit .hujan .ang{display:block;width:44px;height:58px;animation:none}
+@keyframes apturun{to{transform:translateY(calc(100vh + 100px)) rotate(25deg)}}
+#apdlg .letup{position:fixed;margin:0;z-index:4}
+#apdlg .dapat{position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:5;display:flex;gap:8px;align-items:center;white-space:nowrap;padding:14px 22px;border-radius:999px;background:#fde68a;color:#4c1191;font-weight:800;font-size:22px;pointer-events:none}
 </style>
 </body></html>
