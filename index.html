@@ -728,13 +728,37 @@ while(ini===sesi){const n=Math.ceil((akhir-Date.now())/1000);if(n<=0)break;if(n!
 k.remove()}
 function komentar(siapa){let w=d.querySelector('.komen');if(!w){w=el('div',null,'komen');d.append(w)}const x=el('div');x.append(el('b',siapa+': '),'Terima kasih atas hadiahnya! 🎁');w.append(x);while(w.children.length>4)w.firstChild.remove();setTimeout(()=>x.remove(),4000)}
 let pesanBaru='';const sudahBaca=new Set();
+let ws=null,wsRoom='',wsDetak=0,wsRef=0,jalur=0,kirimAkhir=0;
+const wsKirim=(topic,event,payload)=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({topic,event,payload,ref:String(++wsRef)}))};
+function melayang(siapa,teks){let w=d.querySelector('.layang');if(!w){w=el('div',null,'layang');d.append(w)}
+const x=el('div');x.append(el('b',String(siapa).slice(0,20)),' '+String(teks).slice(0,80));x.style.top=(jalur++%5)*42+'px';x.onanimationend=()=>x.remove();w.append(x);while(w.children.length>12)w.firstChild.remove()}
+function putus(){clearInterval(wsDetak);wsRoom='';if(ws){ws.onclose=null;ws.close();ws=null}}
+function sambung(id){if(wsRoom===id&&ws&&ws.readyState<2)return;putus();wsRoom=id;const topic='realtime:vm-angpau-'+id;
+try{ws=new WebSocket(SB_URL.replace('https','wss')+'/realtime/v1/websocket?apikey='+SB_KEY+'&vsn=1.0.0')}catch(e){return}
+ws.onopen=()=>{wsKirim(topic,'phx_join',{config:{broadcast:{self:false},presence:{key:''},private:false}});wsDetak=setInterval(()=>wsKirim('phoenix','heartbeat',{}),25000)};
+ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.topic===topic&&m.event==='broadcast'&&m.payload.event==='komen'&&d.open){const p=m.payload.payload;melayang(p.nama,p.teks)}}catch(x){}};
+ws.onclose=()=>{clearInterval(wsDetak);setTimeout(()=>{if(d.open&&wsRoom===id){ws=null;sambung(id)}},3000)}}
+const tulisKomen=el('div',null,'tuliskomen'),isian=el('input');isian.maxLength=80;isian.placeholder='Tulis komentar...';isian.enterKeyHint='send';
+function kirimKomen(){const t=isian.value.trim();if(!t||Date.now()-kirimAkhir<1500)return;
+if(!ws||ws.readyState!==1){isian.placeholder='Belum tersambung, coba lagi...';return}
+kirimAkhir=Date.now();isian.value='';isian.placeholder='Tulis komentar...';melayang(nama(),t);
+wsKirim('realtime:vm-angpau-'+wsRoom,'broadcast',{type:'broadcast',event:'komen',payload:{nama:nama(),teks:t}})}
+tulisKomen.append(isian,btn('Kirim',kirimKomen));isian.onkeydown=e=>{if(e.key==='Enter')kirimKomen()};
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{tulisKomen.style.marginBottom=Math.max(0,innerHeight-visualViewport.height)+'px'});
+d.addEventListener('close',()=>{if(!kunci)putus()});
 async function alertPesan(id,ini){if(sudahBaca.has(id))return;try{const r=await api('angpau_info',{p_id:id});if(ini!==sesi||!r||!r.pesan||sudahBaca.has(id))return;sudahBaca.add(id);
 const k=el('div',null,'alertpesan'),judul=el('h4');judul.append(r.total.toLocaleString('id-ID')+' koin dari '+r.nama);k.append(judul,el('small','Pesan:'),el('p',r.pesan));d.append(k);
-let tutup=false;const selesai=()=>{if(tutup)return;tutup=true;k.remove();if(laguDJ)laguDJ.volume=Math.min(1,vmus)};
-if(sound&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(r.total+' koin dari '+r.nama+'. Pesan. '+r.pesan);u.lang='id-ID';const v=speechSynthesis.getVoices().filter(v=>/^id/i.test(v.lang));u.voice=v.find(v=>/google/i.test(v.name))||v[0]||null;
-u.onstart=()=>{if(laguDJ)laguDJ.volume=.15};u.onend=u.onerror=selesai;speechSynthesis.cancel();speechSynthesis.speak(u);
-let mulai=false,hitung=0;const pantauSuara=setInterval(()=>{hitung++;if(speechSynthesis.speaking)mulai=true;if(tutup||(mulai&&!speechSynthesis.speaking)||(!mulai&&hitung>20)){clearInterval(pantauSuara);selesai()}},250)}else setTimeout(selesai,5000);
-setTimeout(selesai,20000)}catch(e){}}
+let tutup=false;const pelan=()=>{if(laguDJ)laguDJ.volume=Math.min(1,vmus)};
+const selesai=(tahan=4000)=>{if(tutup)return;tutup=true;pelan();setTimeout(()=>{k.classList.add('hilang');setTimeout(()=>k.remove(),600)},tahan)};
+if(sound&&window.speechSynthesis){
+const v=speechSynthesis.getVoices().filter(v=>/^id/i.test(v.lang)),suara=v.find(v=>/google/i.test(v.name))||v[0]||null;
+const bagian=[r.total+' koin dari '+r.nama+'.','Pesan.',r.pesan];
+const ucap=n=>{if(ini!==sesi||!d.open){pelan();return}if(n>=bagian.length){selesai();return}
+const u=new SpeechSynthesisUtterance(bagian[n]);u.lang='id-ID';u.voice=suara;u.rate=.95;
+let lanjut=false,cadangan=0;const next=()=>{if(lanjut)return;lanjut=true;clearTimeout(cadangan);setTimeout(()=>ucap(n+1),800)};
+u.onend=u.onerror=next;cadangan=setTimeout(next,3000+bagian[n].length*130);
+if(laguDJ)laguDJ.volume=.15;speechSynthesis.speak(u)};
+speechSynthesis.cancel();setTimeout(()=>ucap(0),150)}else selesai(8000)}catch(e){}}
 if(window.speechSynthesis)speechSynthesis.getVoices();
 d.addEventListener('close',()=>{if(!kunci&&window.speechSynthesis)speechSynthesis.cancel()});
 async function ruang(id){const ini=++sesi,r=await detail(id);if(ini!==sesi)return;
@@ -743,7 +767,7 @@ const saldo=el('div',null,'saldo'),info=el('p',null,'info'),isiSaldo=()=>{saldo.
 const atas=[saldo,el('h3',r.room),el('p','Room '+r.kode+', total '+r.total+' koin'),info];
 if(r.selesai){const h=el('div',null,'hasil');if(r.punyaku>0){h.append(koin(72),el('h3','+'+r.punyaku+' koin'),el('p','Sudah masuk ke saldo kamu.'))}else h.append(el('p',r.punyaku==null?'Kamu telat, angpaunya sudah selesai dibagi.':'Belum hoki kali ini.'));atas.push(h)}
 if(r.vip)atas.splice(1,0,el('span','VIP ROOM','lencana'));
-const tanya=d.querySelector('.yakin'),gabung=d.querySelector('.gabung');kunci=true;buka(btn('Keluar',tanyaKeluar,'keluar'),...atas,daftar(r));if(tanya)d.append(tanya);if(gabung)d.append(gabung);hadir(id);d.scrollTop=0;
+const tanya=d.querySelector('.yakin'),gabung=d.querySelector('.gabung');kunci=true;buka(btn('Keluar',tanyaKeluar,'keluar'),...atas,daftar(r));if(tanya)d.append(tanya);if(gabung)d.append(gabung);hadir(id);d.append(tulisKomen);sambung(id);d.scrollTop=0;
 if(r.selesai)return;
 pesta(ini);alertPesan(id,ini);
 await mundur(ini,r.tunggu);if(ini!==sesi)return;
@@ -834,5 +858,19 @@ dialog#apdlg{background:linear-gradient(155deg,#fffffff5,#ffffffc7 45%,#ece6fff0
 #apdlg textarea{display:block;width:100%;margin-top:8px;padding:10px 12px;border-radius:14px;border:2px solid #c4b5fd;background:#fff;color:#2e1065;font:inherit;resize:none}
 #apdlg .alertpesan,#apdlg.pesta>.alertpesan{position:fixed!important;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 70px);width:min(360px,90vw);margin:0;z-index:6;pointer-events:none;padding:14px 16px;border-radius:8px;background:#000;color:#fff;border:2px solid #fff;box-shadow:5px 5px 0 #fff;text-align:center;overflow-wrap:anywhere}
 .alertpesan h4{margin:0 0 8px;font-size:16px}.alertpesan h4{color:#fde047}.alertpesan small{display:block;margin-bottom:2px;font-size:12px;color:#c4b5fd}.alertpesan p{margin:0;font-size:15px;font-weight:700}
+</style>
+<style>
+#apdlg{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 76px)!important}
+#apdlg .tuliskomen,#apdlg.pesta>.tuliskomen{position:fixed!important;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);margin:0 auto;z-index:6;display:flex;gap:8px}
+#apdlg .tuliskomen input{flex:1;min-width:0;margin:0;padding:11px 16px;text-align:left;border-radius:999px;border:1px solid #ffffff99;background:#0009;color:#fff;font:inherit;font-size:16px;user-select:text}
+#apdlg .tuliskomen input::placeholder{color:#ffffffb3}
+#apdlg .tuliskomen button{width:auto;margin:0;padding:10px 18px;background:#7c2ae8;color:#fff;border:1px solid #fff}
+#apdlg .komen,#apdlg.pesta>.komen{bottom:calc(env(safe-area-inset-bottom,0px) + 68px)}
+#apdlg .komen>div{border:1px solid #ffffffb3}
+#apdlg .layang,#apdlg.pesta>.layang{position:fixed!important;left:0;right:0;top:56%;height:210px;max-width:none;margin:0;overflow:hidden;pointer-events:none;z-index:6}
+.layang>div{position:absolute;left:100%;white-space:nowrap;padding:8px 16px;border-radius:999px;background:#0008;color:#fff;font-size:14px;font-weight:600;animation:layang 8s linear forwards}
+.layang b{font-weight:800}
+@keyframes layang{to{transform:translateX(calc(-100vw - 100%))}}
+.alertpesan{transition:opacity .6s}.alertpesan.hilang{opacity:0}
 </style>
 </body></html>
