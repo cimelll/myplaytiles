@@ -720,7 +720,8 @@ while(pantau===id&&d.open){try{const l=await api('angpau_masuk',{p_id:id,p_playe
 if(pantau===id)pantau=''}
 d.addEventListener('close',()=>{if(!kunci)pantau=''});
 async function mundur(ini,detik){if(detik<=0)return;const k=el('div',null,'mundur'),angka=el('strong'),g=gambar();
-const t=btn('Kecilkan',()=>{t.textContent=k.classList.toggle('mini')?'Besarkan':'Kecilkan'});k.append(g,el('p','Hujan angpau akan dimulai dalam'),angka,t);d.append(k);
+const amplop=el('div',null,'amplop'),x=btn('✕',e=>{e.stopPropagation();k.classList.add('mini')},'tutup');x.setAttribute('aria-label','Kecilkan angpau');
+amplop.append(g,angka,x);amplop.onclick=()=>k.classList.remove('mini');k.append(el('p','Hujan angpau akan dimulai dalam'),amplop);d.append(k);
 const akhir=Date.now()+detik*1000;let lalu=0;
 while(ini===sesi){const n=Math.ceil((akhir-Date.now())/1000);if(n<=0)break;if(n!==lalu){lalu=n;angka.textContent=n;if(n<=5){k.classList.remove('mini');k.classList.add('akhir');angka.animate([{transform:'scale(2)',opacity:0},{transform:'scale(1)',opacity:1}],350);beep(n===1?1320:990,.15)}}await jedaMs(100)}
 k.remove()}
@@ -808,12 +809,13 @@ dialog#apdlg{background:linear-gradient(155deg,#fffffff5,#ffffffc7 45%,#ece6fff0
 #appop.vip{background:linear-gradient(135deg,#fff3b0,#f5b014);color:#4a2c00;border-color:#fff}
 </style>
 <style>
-#apdlg .mundur,#apdlg.pesta>.mundur{position:fixed!important;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(300px,82%);margin:0;padding:18px;border-radius:28px;background:#2e1065d9;color:#fff;text-align:center;font-weight:800}
-#apdlg .mundur strong{display:block;font:400 110px/1.1 'Luckiest Guy',cursive;color:#fde68a}
-#apdlg .mundur .ang{width:96px;height:125px}
-#apdlg .mundur.mini,#apdlg.pesta>.mundur.mini{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);left:auto;right:12px;transform:none;width:120px;padding:8px}
-#apdlg .mundur.mini .ang{width:30px;height:39px}#apdlg .mundur.mini p{display:none}#apdlg .mundur.mini strong{font-size:34px}#apdlg .mundur.mini button{font-size:11px;padding:6px}
-#apdlg .mundur.akhir,#apdlg.pesta>.mundur.akhir{background:none}#apdlg .mundur.akhir .ang,#apdlg .mundur.akhir button{display:none}#apdlg .mundur.akhir{text-shadow:0 3px 10px #000}
+#apdlg .mundur,#apdlg.pesta>.mundur{position:fixed!important;z-index:5;left:50%;top:54%;transform:translate(-50%,-50%);width:min(270px,72vw,38vh);margin:0;color:#fff;text-align:center;font-weight:800;text-shadow:0 2px 8px #000}
+#apdlg .mundur .amplop{position:relative}#apdlg .mundur .ang{display:block;width:100%;height:auto;animation:none;filter:drop-shadow(0 18px 24px #000a)}
+#apdlg .mundur strong{position:absolute;left:0;right:0;bottom:6%;font:400 96px/1 'Luckiest Guy',cursive;color:#fff;-webkit-text-stroke:3px #3b0764;text-shadow:0 5px 0 #3b0764}
+#apdlg .mundur .tutup{position:absolute;top:-12px;right:-12px;width:36px;height:36px;margin:0;padding:0;border:2px solid #fff;border-radius:50%;font-size:17px;font-weight:900;color:#fff;background:radial-gradient(circle at 35% 25%,#ffb3bd,#f5364f 45%,#b80f2c);box-shadow:0 3px 0 #8d0b22}
+#apdlg .mundur.mini,#apdlg.pesta>.mundur.mini{left:auto;right:10px;top:55%;transform:translateY(-50%);width:66px}
+#apdlg .mundur.mini p,#apdlg .mundur.mini .tutup{display:none}#apdlg .mundur.mini strong{font-size:30px;-webkit-text-stroke:2px #3b0764;text-shadow:0 2px 0 #3b0764}
+#apdlg .mundur.akhir strong{position:static;display:block;font-size:150px}#apdlg .mundur.akhir .ang,#apdlg .mundur.akhir .tutup{display:none}
 #apdlg .komen,#apdlg.pesta>.komen{position:fixed!important;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);margin:0;z-index:5;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;gap:5px;max-width:85%}
 .komen>div{padding:6px 12px;border-radius:16px;background:#000a;color:#fff;font-size:13px;text-align:left}.komen b{color:#fde68a}
 </style>
