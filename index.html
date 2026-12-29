@@ -497,7 +497,7 @@ dialog{background:linear-gradient(145deg,#fff,#ece4ff)!important}
 <script>
 (()=>{const HARGA=2000,q=s=>document.querySelector(s);let sibuk=false;
 function tanya(){return new Promise(res=>{const d=document.createElement('dialog');d.id='amask';
-d.innerHTML=`<img src="${kartu.querySelector('img').src}" alt=""><h3>AM Prem 1 Tahun</h3><p class="harga">${pic('coin',24)} ${HARGA}</p><span class="stok">Stok cuma 1</span><div class="aksi"><button value="0">Batal</button><button value="1" class="ya">Beli</button></div>`;
+d.innerHTML=`<img src="${kartu.querySelector('img').src}" alt=""><h3>AM Prem 1 Tahun</h3><p class="harga">${pic('coin',24)} ${HARGA}</p><span class="stok">${kartu.querySelector('small').textContent}</span><div class="aksi"><button value="0">Batal</button><button value="1" class="ya">Beli</button></div>`;
 d.querySelectorAll('button').forEach(b=>b.onclick=()=>d.close(b.value));
 d.onclose=()=>{d.remove();res(d.returnValue==='1')};document.body.append(d);d.showModal()})}
 const kartu=document.createElement('button');kartu.id='ambtn';
@@ -511,12 +511,12 @@ function set(stok,mati){kartu.querySelector('small').textContent=stok;kartu.disa
 function bayar(){if(localStorage.getItem('vm-ampaid'))return;coins-=HARGA;localStorage.setItem('vm-ampaid','1');keepPurse();dirty=true;q('#info').innerHTML=pic('coin',26)+' '+coins;q('#have').innerHTML=pic('coin',28)+' '+coins}
 async function cek(){q('#amisi').hidden=true;q('#ammsg').textContent='';set('mengecek...',true);
 try{const r=await rpc('am_status',{p_token:token()});if(!r.isi)localStorage.removeItem('vm-ampaid');
-if(r.isi){bayar();localStorage.setItem('vm-amisi',r.isi);if(!riwayat().some(x=>x.nama.startsWith('AM Prem')))catat('AM Prem 1 Tahun',HARGA);else tampilRiwayat();set('stok habis',true);tampil(r.isi)}else if(r.stok>0)set('stok 1',false);else set('stok habis',true)}
+if(r.isi){bayar();localStorage.setItem('vm-amisi',r.isi);if(!riwayat().some(x=>x.nama.startsWith('AM Prem')))catat('AM Prem 1 Tahun',HARGA);else tampilRiwayat();set('sudah dibeli',true);tampil(r.isi)}else if(r.stok>0)set('stok '+r.stok,false);else set('stok habis',true)}
 catch(e){set('belum dicek',true)}}
 q('#cart').addEventListener('click',cek);
 kartu.onclick=async()=>{const m=t=>q('#ammsg').textContent=t;if(sibuk)return;if(coins<HARGA){m('Koin kamu belum cukup.');return}
 sibuk=true;if(!await tanya()){sibuk=false;return}kartu.disabled=true;
-try{const isi=await rpc('am_buy',{p_token:token(),p_name:profile&&profile.name||''});bayar();localStorage.setItem('vm-amisi',isi);catat('AM Prem 1 Tahun',HARGA);amNotif();set('stok habis',true);tampil(isi);m('');$('#riwdlg').showModal();window.amNotif&&amNotif()}
+try{const isi=await rpc('am_buy',{p_token:token(),p_name:profile&&profile.name||''});bayar();localStorage.setItem('vm-amisi',isi);catat('AM Prem 1 Tahun',HARGA);amNotif();set('sudah dibeli',true);tampil(isi);m('');$('#riwdlg').showModal();window.amNotif&&amNotif()}
 catch(e){if(String(e.message).includes('habis')){set('stok habis',true);m('Yah, sudah dibeli orang lain. Koin kamu tidak dipotong.')}else{kartu.disabled=false;m('Gagal membeli, coba lagi.')}}sibuk=false}})();
 </script>
 <style>
