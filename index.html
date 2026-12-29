@@ -539,9 +539,10 @@ dialog#amask::backdrop{background:#2a1b5266}
 <script>
 (()=>{const el=document.querySelector('#amjalan');let sibuk=false;
 window.amNotif=async()=>{if(sibuk||document.hidden)return;sibuk=true;
-try{const nama=await sb('/rest/v1/rpc/am_hari_ini',{method:'POST',body:'{}'});
-if(typeof nama==='string'&&nama){const s=document.createElement('span');s.textContent=nama+' telah membeli AM Prem 1 Tahun';el.replaceChildren(s);el.showPopover();
-s.onanimationend=()=>{el.hidePopover();sibuk=false};return}}catch(e){}sibuk=false};
+try{const daftar=await sb('/rest/v1/rpc/am_pembeli',{method:'POST',body:'{}'});
+if(Array.isArray(daftar)&&daftar.length){let i=0;const lanjut=()=>{if(i>=daftar.length){el.hidePopover();sibuk=false;return}
+const s=document.createElement('span');s.textContent=(daftar[i++]||'Pemain')+' telah membeli AM Prem 1 Tahun';s.onanimationend=lanjut;el.replaceChildren(s)};
+el.showPopover();lanjut();return}}catch(e){}sibuk=false};
 setTimeout(amNotif,3000);setInterval(amNotif,60000)})();
 </script>
 <style>
@@ -895,7 +896,7 @@ dialog#apdlg{background:linear-gradient(155deg,#fffffff5,#ffffffc7 45%,#ece6fff0
 #refdlg button{background:#7c2ae8;color:#fff}#refdlg input{text-align:center;text-transform:uppercase;background:#fff;color:#1e1b4b;user-select:text}
 </style>
 <dialog id="refdlg"><h3 style="margin:0">Undang Teman</h3><p style="font-size:13px">Kamu dapat <b>500 koin</b>, temanmu dapat <b>200 koin</b> saat dia memasukkan kodemu.</p>
-<div class="kode" id="refkode">......</div><small id="refjml"></small>
+<div class="kode" id="refkode">......</div><small id="refjml"></small><div id="refdaftar" style="max-height:110px;overflow:auto;touch-action:pan-y;font-size:13px;font-weight:700"></div>
 <button id="refbagi">Bagikan link undangan</button>
 <input id="refisi" maxlength="6" placeholder="Punya kode teman?"><button id="refpakai">Pakai kode</button>
 <p id="refpesan" style="font-size:13px;min-height:18px;margin:8px 0 0"></p><button id="reftutup">Tutup</button></dialog>
@@ -912,7 +913,7 @@ try{const n=+await api('ref_klaim',{p_player:playerId()})||0;if(n>0){coins+=n;ke
 async function pakai(k,diam){try{await api('ref_pakai',{p_player:playerId(),p_kode:k});taruh('vm-ref','');pesan('Kode berhasil dipakai.');await klaim()}
 catch(e){const m=String(e.message),t=m.includes('sendiri')?'Tidak bisa pakai kode sendiri.':m.includes('sudah')?'Kamu sudah pernah pakai kode.':m.includes('lama')?'Kode hanya untuk pemain baru (level 1 sampai 3).':m.includes('salah')?'Kode tidak ditemukan.':'';
 if(t)taruh('vm-ref','');if(!diam)pesan(t||'Gagal, coba lagi.')}}
-async function muat(){try{const r=await api('ref_info',{p_player:playerId()});kode=r.kode;q('#refkode').textContent=kode;q('#refjml').textContent=r.jumlah+' teman sudah diundang'}catch(e){pesan('Gagal memuat kode. Cek koneksi.')}}
+async function muat(){try{const r=await api('ref_info',{p_player:playerId()});kode=r.kode;q('#refkode').textContent=kode;q('#refjml').textContent=r.jumlah+' teman sudah diundang';q('#refdaftar').replaceChildren(...(r.daftar||[]).map(n=>{const d=document.createElement('div');d.textContent=(n||'Pemain')+' memakai kodemu';return d}))}catch(e){pesan('Gagal memuat kode. Cek koneksi.')}}
 b.onclick=()=>{b.classList.remove('notif');pesan('');dlg.showModal();muat();klaim()};
 q('#reftutup').onclick=()=>dlg.close();
 q('#refpakai').onclick=()=>{const k=q('#refisi').value.trim().toUpperCase();if(k)pakai(k)};
