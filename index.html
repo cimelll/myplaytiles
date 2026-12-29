@@ -922,4 +922,8 @@ try{if(navigator.share)await navigator.share({title:'Vera Match',text:teks,url:l
 async function cek(){if(!profile)return;if(ambil('vm-ref'))await pakai(ambil('vm-ref'),true);klaim()}
 setTimeout(cek,4000);setInterval(cek,45000)})();
 </script>
+<style>
+#apdlg .tuliskomen,#apdlg.pesta>.tuliskomen{z-index:8!important}
+#apdlg .layang,#apdlg.pesta>.layang,#apdlg .alertpesan,#apdlg.pesta>.alertpesan{z-index:7!important}
+</style>
 </body></html>
