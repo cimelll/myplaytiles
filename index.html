@@ -739,10 +739,10 @@ try{ws=new WebSocket(SB_URL.replace('https','wss')+'/realtime/v1/websocket?apike
 ws.onopen=()=>{wsKirim(topic,'phx_join',{config:{broadcast:{self:false},presence:{key:''},private:false}});wsDetak=setInterval(()=>wsKirim('phoenix','heartbeat',{}),25000)};
 ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.topic===topic&&m.event==='broadcast'&&m.payload.event==='komen'&&d.open){const p=m.payload.payload;melayang(p.nama,p.teks)}}catch(x){}};
 ws.onclose=()=>{clearInterval(wsDetak);setTimeout(()=>{if(d.open&&wsRoom===id){ws=null;sambung(id)}},3000)}}
-const tulisKomen=el('div',null,'tuliskomen'),isian=el('input');isian.maxLength=80;isian.placeholder='Tulis komentar...';isian.enterKeyHint='send';
+const tulisKomen=el('div',null,'tuliskomen'),isian=el('input');isian.maxLength=80;isian.placeholder='Tulis komentar... (v4)';isian.enterKeyHint='send';
 function kirimKomen(){const t=isian.value.trim();if(!t||Date.now()-kirimAkhir<1500)return;
 if(!ws||ws.readyState!==1){isian.placeholder='Belum tersambung, coba lagi...';return}
-kirimAkhir=Date.now();isian.value='';isian.placeholder='Tulis komentar...';melayang(nama(),t);
+kirimAkhir=Date.now();isian.value='';isian.placeholder='Tulis komentar... (v4)';melayang(nama(),t);
 wsKirim('realtime:vm-angpau-'+wsRoom,'broadcast',{type:'broadcast',event:'komen',payload:{nama:nama(),teks:t}})}
 tulisKomen.append(isian,btn('Kirim',kirimKomen));isian.onkeydown=e=>{if(e.key==='Enter')kirimKomen()};
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{tulisKomen.style.marginBottom=Math.max(0,innerHeight-visualViewport.height)+'px'});
@@ -925,5 +925,8 @@ setTimeout(cek,4000);setInterval(cek,45000)})();
 <style>
 #apdlg .tuliskomen,#apdlg.pesta>.tuliskomen{z-index:8!important}
 #apdlg .layang,#apdlg.pesta>.layang,#apdlg .alertpesan,#apdlg.pesta>.alertpesan{z-index:7!important}
+</style>
+<style>
+#apdlg .langit,#apdlg.pesta>.langit{bottom:calc(env(safe-area-inset-bottom,0px) + 72px)!important}
 </style>
 </body></html>
