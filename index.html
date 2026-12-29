@@ -877,4 +877,48 @@ dialog#apdlg{background:linear-gradient(155deg,#fffffff5,#ffffffc7 45%,#ece6fff0
 #apdlg .alertpesan .x{position:absolute;top:-10px;right:-10px;width:30px;height:30px;margin:0;padding:0;border-radius:50%;border:2px solid #fff;background:#e11d48;color:#fff;pointer-events:auto}
 #apdlg .alertpesan.diam,#apdlg.pesta>.alertpesan.diam{position:relative!important;left:auto;top:auto;transform:none;margin:12px auto}
 </style>
+<style>
+#kado{display:block;position:relative;width:64px;height:62px;margin:2px 0;padding:0;border:0;background:none;box-shadow:none;cursor:pointer;align-self:flex-start;justify-self:start;perspective:260px;overflow:visible}
+#kado .sinar{position:absolute;inset:-6px;border-radius:50%;background:radial-gradient(circle,#fff7b0 0,#ffd54a99 35%,transparent 68%);animation:ksinar 1.6s ease-in-out infinite alternate;pointer-events:none}
+#kado .kubus{position:absolute;left:15px;top:18px;width:34px;height:34px;transform-style:preserve-3d;animation:kputar 6s linear infinite}
+#kado .kubus i{position:absolute;inset:0;border-radius:3px;border:1px solid #ffffffaa;background:linear-gradient(90deg,transparent 40%,#ffd54a 40% 60%,transparent 60%),linear-gradient(145deg,#ff5c8a,#c1124f)}
+#kado .s1{transform:translateZ(17px)}#kado .s2{transform:rotateY(180deg) translateZ(17px)}#kado .s3{transform:rotateY(90deg) translateZ(17px)}#kado .s4{transform:rotateY(-90deg) translateZ(17px)}#kado .s5{transform:rotateX(90deg) translateZ(17px)}
+#kado .kubus b{position:absolute;bottom:100%;left:50%;width:16px;height:11px;margin-bottom:-6px;border:4px solid #ffd54a;border-radius:50% 50% 20% 50%;transform-origin:0 100%;transform:translateX(-100%) rotate(12deg)}
+#kado .kubus b+b{border-radius:50% 50% 50% 20%;transform-origin:100% 100%;transform:rotate(-12deg);margin-left:0}
+#kado.notif::after{content:'';position:absolute;top:4px;right:4px;width:12px;height:12px;border-radius:50%;background:#ef1f3d;border:2px solid #fff}
+@keyframes kputar{from{transform:rotateX(-22deg) rotateY(0)}to{transform:rotateX(-22deg) rotateY(360deg)}}
+@keyframes ksinar{from{opacity:.55;transform:scale(.9)}to{opacity:1;transform:scale(1.12)}}
+#refdlg{width:min(320px,90vw);border:0;border-radius:24px;padding:18px;text-align:center;color:#1e1b4b;background:linear-gradient(160deg,#fff,#efe7ff)}
+#refdlg::backdrop{background:#0008}
+#refdlg .kode{font-size:30px;font-weight:900;letter-spacing:5px;margin:8px 0;padding:8px;border:2px dashed #7c2ae8;border-radius:14px;user-select:text}
+#refdlg button,#refdlg input{width:100%;box-sizing:border-box;margin-top:8px;padding:11px;border-radius:999px;font:inherit;font-weight:800;border:1px solid #c9b4ff}
+#refdlg button{background:#7c2ae8;color:#fff}#refdlg input{text-align:center;text-transform:uppercase;background:#fff;color:#1e1b4b;user-select:text}
+</style>
+<dialog id="refdlg"><h3 style="margin:0">Undang Teman</h3><p style="font-size:13px">Dapat <b>500 koin</b> untuk setiap teman baru yang memasukkan kodemu.</p>
+<div class="kode" id="refkode">......</div><small id="refjml"></small>
+<button id="refbagi">Bagikan link undangan</button>
+<input id="refisi" maxlength="6" placeholder="Punya kode teman?"><button id="refpakai">Pakai kode</button>
+<p id="refpesan" style="font-size:13px;min-height:18px;margin:8px 0 0"></p><button id="reftutup">Tutup</button></dialog>
+<script>
+(()=>{const q=s=>document.querySelector(s),api=(fn,d)=>sb('/rest/v1/rpc/'+fn,{method:'POST',body:JSON.stringify(d)});
+const ambil=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},taruh=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const b=document.createElement('button');b.id='kado';b.type='button';b.setAttribute('aria-label','Undang teman');
+b.innerHTML='<span class="sinar"></span><span class="kubus"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i><b></b><b></b></span>';
+q('.topbar').after(b);
+const dlg=q('#refdlg'),pesan=t=>q('#refpesan').textContent=t;let sibuk=false,kode='';
+const dariLink=new URLSearchParams(location.search).get('ref');if(dariLink)taruh('vm-ref',dariLink.slice(0,6).toUpperCase());
+async function klaim(){if(sibuk||document.hidden||!profile)return;sibuk=true;
+try{const n=+await api('ref_klaim',{p_player:playerId()})||0;if(n>0){coins+=n;keepPurse();dirty=true;q('#info').innerHTML=pic('coin',26)+' '+coins;pesan('+'+n+' koin dari teman yang kamu undang!');b.classList.add('notif');if(!dlg.open&&!document.querySelector('dialog[open]')){dlg.showModal();muat()}beep(880,.15);beep(1320,.2,.1)}}catch(e){}sibuk=false}
+async function pakai(k,diam){try{await api('ref_pakai',{p_player:playerId(),p_kode:k});taruh('vm-ref','');pesan('Kode berhasil dipakai.')}
+catch(e){const m=String(e.message),t=m.includes('sendiri')?'Tidak bisa pakai kode sendiri.':m.includes('sudah')?'Kamu sudah pernah pakai kode.':m.includes('lama')?'Kode hanya untuk pemain baru (level 1 sampai 3).':m.includes('salah')?'Kode tidak ditemukan.':'';
+if(t)taruh('vm-ref','');if(!diam)pesan(t||'Gagal, coba lagi.')}}
+async function muat(){try{const r=await api('ref_info',{p_player:playerId()});kode=r.kode;q('#refkode').textContent=kode;q('#refjml').textContent=r.jumlah+' teman sudah diundang'}catch(e){pesan('Gagal memuat kode. Cek koneksi.')}}
+b.onclick=()=>{b.classList.remove('notif');pesan('');dlg.showModal();muat();klaim()};
+q('#reftutup').onclick=()=>dlg.close();
+q('#refpakai').onclick=()=>{const k=q('#refisi').value.trim().toUpperCase();if(k)pakai(k)};
+q('#refbagi').onclick=async()=>{if(!kode)return;const link=location.origin+location.pathname+'?ref='+kode,teks='Main Vera Match yuk! Kode undanganku: '+kode;
+try{if(navigator.share)await navigator.share({title:'Vera Match',text:teks,url:link});else{await navigator.clipboard.writeText(teks+' '+link);pesan('Link sudah disalin.')}}catch(e){}};
+async function cek(){if(!profile)return;if(ambil('vm-ref'))await pakai(ambil('vm-ref'),true);klaim()}
+setTimeout(cek,4000);setInterval(cek,45000)})();
+</script>
 </body></html>
