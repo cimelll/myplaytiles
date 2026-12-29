@@ -894,7 +894,7 @@ dialog#apdlg{background:linear-gradient(155deg,#fffffff5,#ffffffc7 45%,#ece6fff0
 #refdlg button,#refdlg input{width:100%;box-sizing:border-box;margin-top:8px;padding:11px;border-radius:999px;font:inherit;font-weight:800;border:1px solid #c9b4ff}
 #refdlg button{background:#7c2ae8;color:#fff}#refdlg input{text-align:center;text-transform:uppercase;background:#fff;color:#1e1b4b;user-select:text}
 </style>
-<dialog id="refdlg"><h3 style="margin:0">Undang Teman</h3><p style="font-size:13px">Dapat <b>500 koin</b> untuk setiap teman yang memasukkan kodemu.</p>
+<dialog id="refdlg"><h3 style="margin:0">Undang Teman</h3><p style="font-size:13px">Kamu dapat <b>500 koin</b>, temanmu dapat <b>200 koin</b> saat dia memasukkan kodemu.</p>
 <div class="kode" id="refkode">......</div><small id="refjml"></small>
 <button id="refbagi">Bagikan link undangan</button>
 <input id="refisi" maxlength="6" placeholder="Punya kode teman?"><button id="refpakai">Pakai kode</button>
@@ -908,8 +908,8 @@ q('.topbar').after(b);
 const dlg=q('#refdlg'),pesan=t=>q('#refpesan').textContent=t;let sibuk=false,kode='';
 const dariLink=new URLSearchParams(location.search).get('ref');if(dariLink)taruh('vm-ref',dariLink.slice(0,6).toUpperCase());
 async function klaim(){if(sibuk||document.hidden||!profile)return;sibuk=true;
-try{const n=+await api('ref_klaim',{p_player:playerId()})||0;if(n>0){coins+=n;keepPurse();dirty=true;q('#info').innerHTML=pic('coin',26)+' '+coins;pesan('+'+n+' koin dari teman yang kamu undang!');b.classList.add('notif');if(!dlg.open&&!document.querySelector('dialog[open]')){dlg.showModal();muat()}beep(880,.15);beep(1320,.2,.1)}}catch(e){}sibuk=false}
-async function pakai(k,diam){try{await api('ref_pakai',{p_player:playerId(),p_kode:k});taruh('vm-ref','');pesan('Kode berhasil dipakai.')}
+try{const n=+await api('ref_klaim',{p_player:playerId()})||0;if(n>0){coins+=n;keepPurse();dirty=true;q('#info').innerHTML=pic('coin',26)+' '+coins;pesan('+'+n+' koin hadiah undangan!');b.classList.add('notif');if(!dlg.open&&!document.querySelector('dialog[open]')){dlg.showModal();muat()}beep(880,.15);beep(1320,.2,.1)}}catch(e){pesan('Koin belum bisa diambil: '+String(e.message).slice(0,120))}sibuk=false}
+async function pakai(k,diam){try{await api('ref_pakai',{p_player:playerId(),p_kode:k});taruh('vm-ref','');pesan('Kode berhasil dipakai.');await klaim()}
 catch(e){const m=String(e.message),t=m.includes('sendiri')?'Tidak bisa pakai kode sendiri.':m.includes('sudah')?'Kamu sudah pernah pakai kode.':m.includes('lama')?'Kode hanya untuk pemain baru (level 1 sampai 3).':m.includes('salah')?'Kode tidak ditemukan.':'';
 if(t)taruh('vm-ref','');if(!diam)pesan(t||'Gagal, coba lagi.')}}
 async function muat(){try{const r=await api('ref_info',{p_player:playerId()});kode=r.kode;q('#refkode').textContent=kode;q('#refjml').textContent=r.jumlah+' teman sudah diundang'}catch(e){pesan('Gagal memuat kode. Cek koneksi.')}}
